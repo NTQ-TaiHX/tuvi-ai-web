@@ -185,3 +185,27 @@
 - [x] Visual compatibility score display with circles
 - [x] Advice section
 - [x] Share buttons integration
+
+
+## UI Improvements (User Request - Jan 9 - Batch 3)
+
+### Form Input Improvements
+- [x] Separate date input fields: Day, Month, Year
+- [x] Add calendar type selector (Dương lịch / Âm lịch)
+- [x] Add birth hour dropdown with Vietnamese zodiac hours
+- [x] Add gender radio buttons (Nam / Nữ)
+- [x] Clean form layout matching reference design
+- [x] Updated Tử Vi, Numerology, and Compatibility forms
+
+### Tử Vi Chart Redesign (4x4 Grid Layout)
+- [x] Create 4x4 grid layout for 12 palaces
+- [x] Center area with user info and destiny details
+- [x] Show palace name with position
+- [x] Show main stars (Chính tinh) in red/green colors
+- [x] Show secondary stars (Phụ tinh) with proper formatting
+- [x] Show palace number/score
+- [x] Show Địa Chi at corners
+- [x] Show Tràng Sinh and Ngũ Hành info
+- [x] Color coding: red for auspicious (cát), green for inauspicious (hung)
+- [x] Center info: Name, Year, Month, Day, Hour, Âm/Dương, Bản mệnh, Chủ mệnh, Chủ thân
+- [x] Five elements display in center

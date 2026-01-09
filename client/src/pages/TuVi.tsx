@@ -6,664 +6,575 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import Layout from "@/components/Layout";
 import ShareButtons from "@/components/ShareButtons";
-import { Star, Loader2, Info, Sparkles, Download, ArrowLeft, Eye, ChevronRight } from "lucide-react";
+import { Star, Loader2, Sparkles, Download, ArrowLeft } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { exportTuViToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
-import { formatDateVN, convertISOToVN } from "@/lib/dateUtils";
 
 const BIRTH_HOURS = [
-  { value: "ty", label: "Giờ Tý (23:00 - 01:00)" },
-  { value: "suu", label: "Giờ Sửu (01:00 - 03:00)" },
-  { value: "dan", label: "Giờ Dần (03:00 - 05:00)" },
-  { value: "mao", label: "Giờ Mão (05:00 - 07:00)" },
-  { value: "thin", label: "Giờ Thìn (07:00 - 09:00)" },
-  { value: "ti", label: "Giờ Tỵ (09:00 - 11:00)" },
-  { value: "ngo", label: "Giờ Ngọ (11:00 - 13:00)" },
-  { value: "mui", label: "Giờ Mùi (13:00 - 15:00)" },
-  { value: "than", label: "Giờ Thân (15:00 - 17:00)" },
-  { value: "dau", label: "Giờ Dậu (17:00 - 19:00)" },
-  { value: "tuat", label: "Giờ Tuất (19:00 - 21:00)" },
-  { value: "hoi", label: "Giờ Hợi (21:00 - 23:00)" },
+  { value: "ty", label: "Tý (23h - 01h)" },
+  { value: "suu", label: "Sửu (01h - 03h)" },
+  { value: "dan", label: "Dần (03h - 05h)" },
+  { value: "mao", label: "Mão (05h - 07h)" },
+  { value: "thin", label: "Thìn (07h - 09h)" },
+  { value: "ti", label: "Tỵ (09h - 11h)" },
+  { value: "ngo", label: "Ngọ (11h - 13h)" },
+  { value: "mui", label: "Mùi (13h - 15h)" },
+  { value: "than", label: "Thân (15h - 17h)" },
+  { value: "dau", label: "Dậu (17h - 19h)" },
+  { value: "tuat", label: "Tuất (19h - 21h)" },
+  { value: "hoi", label: "Hợi (21h - 23h)" },
 ];
 
-// Palace colors for visual distinction
-const PALACE_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  "Mệnh": { bg: "bg-red-50", border: "border-red-200", text: "text-red-700" },
-  "Phụ Mẫu": { bg: "bg-orange-50", border: "border-orange-200", text: "text-orange-700" },
-  "Phúc Đức": { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700" },
-  "Điền Trạch": { bg: "bg-yellow-50", border: "border-yellow-200", text: "text-yellow-700" },
-  "Quan Lộc": { bg: "bg-lime-50", border: "border-lime-200", text: "text-lime-700" },
-  "Nô Bộc": { bg: "bg-green-50", border: "border-green-200", text: "text-green-700" },
-  "Thiên Di": { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700" },
-  "Tật Ách": { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-700" },
-  "Tài Bạch": { bg: "bg-cyan-50", border: "border-cyan-200", text: "text-cyan-700" },
-  "Tử Tức": { bg: "bg-sky-50", border: "border-sky-200", text: "text-sky-700" },
-  "Phu Thê": { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
-  "Huynh Đệ": { bg: "bg-indigo-50", border: "border-indigo-200", text: "text-indigo-700" },
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+const YEARS = Array.from({ length: 100 }, (_, i) => 2025 - i);
+
+// Map palace name to grid position (4x4 layout)
+const PALACE_GRID_POSITIONS: Record<string, { row: number; col: number }> = {
+  "Huynh Đệ": { row: 0, col: 0 },
+  "Mệnh": { row: 0, col: 1 },
+  "Phụ Mẫu": { row: 0, col: 2 },
+  "Phúc Đức": { row: 0, col: 3 },
+  "Phu Thê": { row: 1, col: 0 },
+  "Điền Trạch": { row: 1, col: 3 },
+  "Tử Tức": { row: 2, col: 0 },
+  "Quan Lộc": { row: 2, col: 3 },
+  "Tài Bạch": { row: 3, col: 0 },
+  "Tật Ách": { row: 3, col: 1 },
+  "Thiên Di": { row: 3, col: 2 },
+  "Nô Bộc": { row: 3, col: 3 },
 };
+
+// Chinese names for palaces
+const PALACE_CHINESE: Record<string, string> = {
+  "Mệnh": "命",
+  "Phụ Mẫu": "父母",
+  "Phúc Đức": "福德",
+  "Điền Trạch": "田宅",
+  "Quan Lộc": "官祿",
+  "Nô Bộc": "奴僕",
+  "Thiên Di": "遷移",
+  "Tật Ách": "疾厄",
+  "Tài Bạch": "財帛",
+  "Tử Tức": "子息",
+  "Phu Thê": "夫妻",
+  "Huynh Đệ": "兄弟",
+};
+
+// Địa Chi for each palace position
+const PALACE_BRANCHES = ["Tỵ", "Ngọ", "Mùi", "Thân", "Thìn", "Dậu", "Mão", "Tuất", "Dần", "Sửu", "Tý", "Hợi"];
 
 interface TuviFormData {
   fullName: string;
-  birthDate: string;
+  birthDay: number;
+  birthMonth: number;
+  birthYear: number;
   birthHour: string;
   gender: "male" | "female";
   calendarType: "lunar" | "solar";
 }
 
-interface PalaceDetailModalProps {
-  palace: any;
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-function PalaceDetailModal({ palace, isOpen, onClose }: PalaceDetailModalProps) {
-  if (!palace) return null;
+// Component hiển thị một cung trong lá số
+function PalaceCell({ palace, branch, index }: { palace: any; branch: string; index: number }) {
+  const mainStars = palace?.mainStars?.filter((s: any) => s.type === "main") || [];
+  const secondaryStars = palace?.mainStars?.filter((s: any) => s.type === "secondary") || [];
   
-  const colors = PALACE_COLORS[palace.name] || { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-700" };
+  // Tìm chính tinh chính
+  const primaryStar = mainStars[0];
   
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-lg ${colors.bg} flex items-center justify-center`}>
-              <Star className={`w-5 h-5 ${colors.text}`} />
-            </div>
-            <div>
-              <span className={`font-bold ${colors.text}`}>{palace.name}</span>
-              <span className="text-gray-400 text-sm ml-2">{palace.nameChinese}</span>
-            </div>
-          </DialogTitle>
-        </DialogHeader>
-        
-        <div className="space-y-4">
-          <p className="text-gray-600">{palace.description}</p>
-          
-          {/* Main Stars */}
-          <div>
-            <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Star className="w-4 h-4 text-amber-500" />
-              Chính Tinh
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {palace.mainStars?.filter((s: any) => s.type === "main").map((star: any, i: number) => (
-                <span
-                  key={i}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
-                    star.nature === "good"
-                      ? "bg-green-100 text-green-700 border border-green-200"
-                      : star.nature === "bad"
-                      ? "bg-red-100 text-red-700 border border-red-200"
-                      : "bg-gray-100 text-gray-700 border border-gray-200"
-                  }`}
-                >
-                  {star.name}
-                  {star.nature === "good" && " ⭐"}
-                </span>
-              ))}
-            </div>
-          </div>
-          
-          {/* Secondary Stars */}
-          <div>
-            <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-500" />
-              Phụ Tinh
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {palace.mainStars?.filter((s: any) => s.type === "secondary").map((star: any, i: number) => (
-                <span
-                  key={i}
-                  className={`px-2 py-1 rounded text-xs font-medium ${
-                    star.nature === "good"
-                      ? "bg-green-50 text-green-600"
-                      : star.nature === "bad"
-                      ? "bg-red-50 text-red-600"
-                      : "bg-gray-50 text-gray-600"
-                  }`}
-                >
-                  {star.name}
-                </span>
-              ))}
-            </div>
-          </div>
+    <div className="border border-amber-700 bg-amber-50/50 p-1.5 md:p-2 min-h-[140px] md:min-h-[160px] relative">
+      {/* Header: Địa Chi + Tên Cung + Số */}
+      <div className="flex justify-between items-start mb-1">
+        <span className="text-[10px] text-gray-500">{branch}</span>
+        <div className="text-right">
+          <span className="font-bold text-amber-800 text-xs md:text-sm">{palace?.name}</span>
+          {primaryStar && (
+            <span className={`ml-1 text-[10px] ${primaryStar.nature === "good" ? "text-red-600" : "text-green-700"}`}>
+              {index + 1}
+            </span>
+          )}
         </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function TuviChart({ chart, input }: { chart: any; input: TuviFormData }) {
-  const [selectedPalace, setSelectedPalace] = useState<any>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handlePalaceClick = (palace: any) => {
-    setSelectedPalace(palace);
-    setIsModalOpen(true);
-  };
-
-  // Render a single palace cell
-  const renderPalaceCell = (palace: any, index: number, delay: number) => {
-    const colors = PALACE_COLORS[palace?.name] || { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-700" };
-    const mainStars = palace?.mainStars?.filter((s: any) => s.type === "main") || [];
-    const secondaryStars = palace?.mainStars?.filter((s: any) => s.type === "secondary") || [];
-    
-    return (
-      <div 
-        key={index} 
-        className={`relative min-h-[120px] md:min-h-[150px] p-2 md:p-3 rounded-xl border-2 ${colors.border} ${colors.bg} cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 animate-fade-in-up group`}
-        style={{ animationDelay: `${delay}ms` }}
-        onClick={() => handlePalaceClick(palace)}
-      >
-        {/* Palace name */}
-        <div className={`font-bold text-sm md:text-base ${colors.text} mb-0.5`}>
-          {palace?.name}
-        </div>
-        <div className="text-[10px] text-gray-400 mb-2">{palace?.nameChinese}</div>
-        
-        {/* Main stars */}
-        <div className="space-y-1 mb-2">
-          {mainStars.slice(0, 2).map((star: any, i: number) => (
-            <div
-              key={i}
-              className={`text-[10px] md:text-xs px-1.5 py-0.5 rounded font-medium inline-block mr-1 ${
-                star.nature === "good"
-                  ? "bg-green-200 text-green-800"
-                  : star.nature === "bad"
-                  ? "bg-red-200 text-red-800"
-                  : "bg-gray-200 text-gray-700"
-              }`}
-            >
-              {star.name}
-            </div>
-          ))}
-        </div>
-        
-        {/* Secondary stars count */}
-        {secondaryStars.length > 0 && (
-          <div className="text-[9px] text-gray-400">
-            +{secondaryStars.length} phụ tinh
+      </div>
+      
+      {/* Chính tinh - màu đỏ cho sao tốt */}
+      <div className="mb-1">
+        {primaryStar && (
+          <div className={`font-bold text-xs md:text-sm ${primaryStar.nature === "good" ? "text-red-600" : "text-green-700"}`}>
+            {primaryStar.name}
+            {primaryStar.nature === "good" && <span className="text-amber-500 ml-0.5">(M)</span>}
           </div>
         )}
-        
-        {/* View detail indicator */}
-        <div className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Eye className="w-3 h-3 text-gray-400" />
-        </div>
       </div>
-    );
-  };
-
-  return (
-    <div className="space-y-6 animate-fade-in-up">
-      {/* Chart Info */}
-      <div className="result-card">
-        <div className="result-header">
-          <div className="result-icon">
-            <Info className="w-8 h-8 text-purple-600" />
+      
+      {/* Các sao khác */}
+      <div className="space-y-0.5">
+        {mainStars.slice(1, 4).map((star: any, i: number) => (
+          <div 
+            key={i} 
+            className={`text-[9px] md:text-[10px] ${
+              star.nature === "good" ? "text-red-500" : 
+              star.nature === "bad" ? "text-green-600" : "text-gray-600"
+            }`}
+          >
+            {star.name}
+            {star.nature === "bad" && <span className="text-gray-400 ml-0.5">(Đ)</span>}
           </div>
-          <div>
-            <h3 className="text-xl font-bold text-gray-900">Thông Tin Lá Số</h3>
-            <p className="text-gray-500">Chi tiết thông tin cơ bản của lá số</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="animate-fade-in-up animate-delay-100">
-            <span className="text-sm text-gray-500">Họ tên</span>
-            <p className="font-semibold text-gray-900">{input.fullName}</p>
-          </div>
-          <div className="animate-fade-in-up animate-delay-200">
-            <span className="text-sm text-gray-500">Ngày sinh (Âm lịch)</span>
-            <p className="font-semibold text-gray-900">
-              {chart.lunarDate.day}/{chart.lunarDate.month}/{chart.lunarDate.year}
-            </p>
-          </div>
-          <div className="animate-fade-in-up animate-delay-300">
-            <span className="text-sm text-gray-500">Thiên Can - Địa Chi</span>
-            <p className="font-semibold text-gray-900">{chart.heavenlyStem} {chart.earthlyBranch}</p>
-          </div>
-          <div className="animate-fade-in-up animate-delay-400">
-            <span className="text-sm text-gray-500">Mệnh</span>
-            <p className="font-semibold text-purple-600">{chart.element}</p>
-          </div>
-        </div>
+        ))}
       </div>
-
-      {/* Improved Chart Grid */}
-      <div className="bg-white rounded-2xl shadow-lg p-4 md:p-6 border border-gray-100">
-        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <Star className="w-5 h-5 text-purple-600" />
-          Lá Số Tử Vi
-          <span className="text-sm font-normal text-gray-500">(Click vào cung để xem chi tiết)</span>
-        </h3>
-        
-        <div className="grid grid-cols-4 gap-2 md:gap-3">
-          {/* Row 1: Palaces 3, 2, 1, 0 (Tỵ, Ngọ, Mùi, Thân) */}
-          {[3, 2, 1, 0].map((idx, i) => renderPalaceCell(chart.palaces[idx], idx, i * 50))}
-
-          {/* Row 2 */}
-          {renderPalaceCell(chart.palaces[4], 4, 200)}
-          
-          {/* Center area */}
-          <div className="col-span-2 row-span-2 flex items-center justify-center bg-gradient-to-br from-purple-100 via-indigo-50 to-purple-100 rounded-xl border-2 border-purple-300 animate-scale-in animate-delay-300 relative overflow-hidden">
-            {/* Decorative elements */}
-            <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-2 left-2 w-8 h-8 border-2 border-purple-400 rounded-full" />
-              <div className="absolute bottom-2 right-2 w-6 h-6 border-2 border-indigo-400 rounded-full" />
-              <div className="absolute top-1/2 left-1/4 w-4 h-4 bg-purple-300 rounded-full" />
-            </div>
-            
-            <div className="text-center p-4 relative z-10">
-              <div className="text-lg md:text-2xl font-bold text-purple-800 mb-2">
-                {input.fullName}
-              </div>
-              <div className="text-sm text-gray-600 mb-3">
-                {chart.heavenlyStem} {chart.earthlyBranch}
-              </div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-white font-semibold shadow-lg animate-pulse-glow">
-                <Star className="w-4 h-4" />
-                Mệnh {chart.element}
-              </div>
-              <div className="mt-3 text-xs text-gray-500">
-                {chart.lunarDate.day}/{chart.lunarDate.month}/{chart.lunarDate.year} (Âm lịch)
-              </div>
-            </div>
-          </div>
-          
-          {renderPalaceCell(chart.palaces[5], 5, 250)}
-
-          {/* Row 3 */}
-          {renderPalaceCell(chart.palaces[6], 6, 300)}
-          {renderPalaceCell(chart.palaces[7], 7, 350)}
-
-          {/* Row 4: Palaces 8, 9, 10, 11 */}
-          {[8, 9, 10, 11].map((idx, i) => renderPalaceCell(chart.palaces[idx], idx, 400 + i * 50))}
-        </div>
-        
-        {/* Legend */}
-        <div className="mt-4 pt-4 border-t border-gray-100">
-          <div className="flex flex-wrap gap-4 text-xs text-gray-500">
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded bg-green-200" />
-              <span>Cát tinh (Tốt)</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded bg-red-200" />
-              <span>Hung tinh (Xấu)</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded bg-gray-200" />
-              <span>Trung tính</span>
-            </div>
-          </div>
-        </div>
+      
+      {/* Phụ tinh */}
+      <div className="mt-1 flex flex-wrap gap-0.5">
+        {secondaryStars.slice(0, 6).map((star: any, i: number) => (
+          <span 
+            key={i} 
+            className={`text-[8px] md:text-[9px] ${
+              star.nature === "good" ? "text-red-400" : 
+              star.nature === "bad" ? "text-green-500" : "text-gray-500"
+            }`}
+          >
+            {star.name}
+          </span>
+        ))}
       </div>
-
-      {/* Palace Detail Modal */}
-      <PalaceDetailModal 
-        palace={selectedPalace} 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-      />
+      
+      {/* Góc dưới: Tràng sinh */}
+      <div className="absolute bottom-1 left-1 text-[8px] text-gray-400">
+        {palace?.trangSinh || ""}
+      </div>
+      
+      {/* Góc dưới phải: Ngũ hành */}
+      <div className="absolute bottom-1 right-1 text-[8px] text-gray-400">
+        {palace?.nguHanh || ""}
+      </div>
     </div>
   );
 }
 
-function TuviForm({ onSubmit, isLoading }: { onSubmit: (data: TuviFormData) => void; isLoading: boolean }) {
-  const [formData, setFormData] = useState<TuviFormData>({
-    fullName: "",
-    birthDate: "",
-    birthHour: "ty",
-    gender: "male",
-    calendarType: "solar",
+// Component hiển thị thông tin trung tâm lá số
+function CenterInfo({ chart, input }: { chart: any; input: TuviFormData }) {
+  return (
+    <div className="col-span-2 row-span-2 border-2 border-amber-700 bg-gradient-to-br from-amber-100 to-orange-100 p-3 md:p-4 flex flex-col items-center justify-center relative">
+      {/* Logo/Title */}
+      <div className="text-center mb-3">
+        <h2 className="text-lg md:text-xl font-bold text-amber-800">TỬ VI AI</h2>
+        <p className="text-[10px] md:text-xs text-amber-600">Khám Phá Vận Mệnh</p>
+      </div>
+      
+      {/* Thông tin cơ bản */}
+      <div className="w-full space-y-1 text-xs md:text-sm">
+        <div className="flex justify-between">
+          <span className="text-gray-600">Họ tên:</span>
+          <span className="font-semibold text-amber-800">{input.fullName}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Năm:</span>
+          <span className="font-semibold">{input.birthYear}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Tháng:</span>
+          <span className="font-semibold">{input.birthMonth} ({chart.lunarDate?.month || input.birthMonth})</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Ngày:</span>
+          <span className="font-semibold">{input.birthDay} ({chart.lunarDate?.day || input.birthDay})</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Giờ:</span>
+          <span className="font-semibold">{chart.heavenlyStem || ""} {chart.earthlyBranch || ""}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Âm dương:</span>
+          <span className="font-semibold">{input.gender === "male" ? "Dương Nam" : "Âm Nữ"}</span>
+        </div>
+        
+        <div className="border-t border-amber-300 my-2 pt-2">
+          <div className="flex justify-between">
+            <span className="text-gray-600">Bản mệnh:</span>
+            <span className="font-bold text-red-600">{chart.element}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-600">Chủ mệnh:</span>
+            <span className="font-semibold text-amber-700">{chart.chuMenh || "Liêm Trinh"}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-600">Chủ thân:</span>
+            <span className="font-semibold text-amber-700">{chart.chuThan || "Thiên Lương"}</span>
+          </div>
+        </div>
+      </div>
+      
+      {/* Ngũ hành */}
+      <div className="mt-3 flex gap-2 text-xs">
+        <span className="px-2 py-1 bg-yellow-200 text-yellow-800 rounded">Kim</span>
+        <span className="px-2 py-1 bg-blue-200 text-blue-800 rounded">Thủy</span>
+        <span className="px-2 py-1 bg-red-200 text-red-800 rounded">Hỏa</span>
+        <span className="px-2 py-1 bg-amber-200 text-amber-800 rounded">Thổ</span>
+        <span className="px-2 py-1 bg-green-200 text-green-800 rounded">Mộc</span>
+      </div>
+    </div>
+  );
+}
+
+// Component lá số Tử Vi dạng bảng 4x4
+function TuviChart({ chart, input }: { chart: any; input: TuviFormData }) {
+  // Sắp xếp các cung theo vị trí grid
+  const palaces = chart.palaces || [];
+  
+  // Tạo grid 4x4
+  const grid: (any | null)[][] = [
+    [null, null, null, null],
+    [null, "center", "center", null],
+    [null, "center", "center", null],
+    [null, null, null, null],
+  ];
+  
+  // Đặt các cung vào vị trí
+  palaces.forEach((palace: any, index: number) => {
+    const pos = PALACE_GRID_POSITIONS[palace.name];
+    if (pos) {
+      grid[pos.row][pos.col] = { ...palace, index };
+    }
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.fullName || !formData.birthDate) {
-      toast.error("Vui lòng nhập đầy đủ thông tin");
-      return;
-    }
-    onSubmit(formData);
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="fullName">Họ và tên</Label>
-        <Input
-          id="fullName"
-          type="text"
-          placeholder="Nhập họ và tên đầy đủ"
-          value={formData.fullName}
-          onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-          className="input-field"
-        />
+    <div className="bg-amber-50 rounded-lg shadow-lg p-2 md:p-4 border-2 border-amber-600">
+      <div className="grid grid-cols-4 gap-0.5 md:gap-1">
+        {/* Row 0 */}
+        <PalaceCell palace={grid[0][0]} branch="Tỵ" index={0} />
+        <PalaceCell palace={grid[0][1]} branch="Ngọ" index={1} />
+        <PalaceCell palace={grid[0][2]} branch="Mùi" index={2} />
+        <PalaceCell palace={grid[0][3]} branch="Thân" index={3} />
+        
+        {/* Row 1 */}
+        <PalaceCell palace={grid[1][0]} branch="Thìn" index={4} />
+        <CenterInfo chart={chart} input={input} />
+        <PalaceCell palace={grid[1][3]} branch="Dậu" index={5} />
+        
+        {/* Row 2 */}
+        <PalaceCell palace={grid[2][0]} branch="Mão" index={6} />
+        <PalaceCell palace={grid[2][3]} branch="Tuất" index={7} />
+        
+        {/* Row 3 */}
+        <PalaceCell palace={grid[3][0]} branch="Dần" index={8} />
+        <PalaceCell palace={grid[3][1]} branch="Sửu" index={9} />
+        <PalaceCell palace={grid[3][2]} branch="Tý" index={10} />
+        <PalaceCell palace={grid[3][3]} branch="Hợi" index={11} />
       </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="birthDate">Ngày sinh</Label>
-        <Input
-          id="birthDate"
-          type="date"
-          value={formData.birthDate}
-          onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
-          className="input-field"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label>Loại lịch</Label>
-        <RadioGroup
-          value={formData.calendarType}
-          onValueChange={(value) => setFormData({ ...formData, calendarType: value as "lunar" | "solar" })}
-          className="flex gap-4"
-        >
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="solar" id="solar" />
-            <Label htmlFor="solar" className="cursor-pointer">Dương lịch</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="lunar" id="lunar" />
-            <Label htmlFor="lunar" className="cursor-pointer">Âm lịch</Label>
-          </div>
-        </RadioGroup>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Giờ sinh</Label>
-        <Select
-          value={formData.birthHour}
-          onValueChange={(value) => setFormData({ ...formData, birthHour: value })}
-        >
-          <SelectTrigger className="input-field">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {BIRTH_HOURS.map((hour) => (
-              <SelectItem key={hour.value} value={hour.value}>
-                {hour.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Giới tính</Label>
-        <RadioGroup
-          value={formData.gender}
-          onValueChange={(value) => setFormData({ ...formData, gender: value as "male" | "female" })}
-          className="flex gap-4"
-        >
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="male" id="male" />
-            <Label htmlFor="male" className="cursor-pointer">Nam</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="female" id="female" />
-            <Label htmlFor="female" className="cursor-pointer">Nữ</Label>
-          </div>
-        </RadioGroup>
-      </div>
-
-      <Button type="submit" className="btn-primary w-full" disabled={isLoading}>
-        {isLoading ? (
-          <>
-            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            Đang tính toán...
-          </>
-        ) : (
-          <>
-            <Star className="w-4 h-4 mr-2" />
-            Xem Lá Số Tử Vi
-          </>
-        )}
-      </Button>
-    </form>
+    </div>
   );
 }
 
 export default function TuVi() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const [formData, setFormData] = useState<TuviFormData>({
+    fullName: "",
+    birthDay: 1,
+    birthMonth: 1,
+    birthYear: 1990,
+    birthHour: "ty",
+    gender: "male",
+    calendarType: "solar",
+  });
   const [result, setResult] = useState<any>(null);
-  const [formInput, setFormInput] = useState<TuviFormData | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
-  const generateMutation = trpc.tuvi.generateChart.useMutation({
+  const calculateMutation = trpc.tuvi.generateChart.useMutation({
     onSuccess: (data: any) => {
       setResult(data);
-      toast.success("Đã tạo lá số tử vi thành công!");
+      setShowResult(true);
     },
     onError: (error: any) => {
-      toast.error(error.message || "Có lỗi xảy ra khi tạo lá số");
+      toast.error("Có lỗi xảy ra: " + error.message);
     },
   });
 
-  const handleSubmit = (data: TuviFormData) => {
-    setFormInput(data);
-    generateMutation.mutate({
-      fullName: data.fullName,
-      birthDate: data.birthDate,
-      birthHour: data.birthHour,
-      gender: data.gender,
-      calendarType: data.calendarType,
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.fullName.trim()) {
+      toast.error("Vui lòng nhập họ và tên");
+      return;
+    }
+    
+    // Tạo birthDate từ các trường tách biệt
+    const birthDate = `${formData.birthYear}-${String(formData.birthMonth).padStart(2, "0")}-${String(formData.birthDay).padStart(2, "0")}`;
+    
+    calculateMutation.mutate({
+      fullName: formData.fullName,
+      birthDate,
+      birthHour: formData.birthHour,
+      gender: formData.gender,
+      calendarType: formData.calendarType,
     });
   };
 
-  const handleExportPDF = () => {
-    if (!result || !formInput) return;
-    
+  const handleExportPDF = async () => {
+    if (!result) return;
+    setIsExporting(true);
     try {
-      exportTuViToPDF({
-        fullName: formInput.fullName,
-        birthDate: formInput.birthDate,
-        palaces: result.chart.palaces,
-        element: result.chart.element,
-        heavenlyStem: result.chart.heavenlyStem,
-        earthlyBranch: result.chart.earthlyBranch,
-        aiAnalysis: result.aiAnalysis,
+      const birthDate = `${formData.birthDay}/${formData.birthMonth}/${formData.birthYear}`;
+      await exportTuViToPDF({
+        fullName: formData.fullName,
+        birthDate,
+        gender: formData.gender === "male" ? "Nam" : "Nữ",
+        palaces: result.chart?.palaces || [],
+        element: result.chart?.element || "",
+        heavenlyStem: result.chart?.heavenlyStem || "",
+        earthlyBranch: result.chart?.earthlyBranch || "",
+        aiAnalysis: result.aiAnalysis || "",
       });
-      toast.success("Đã tải xuống file PDF");
+      toast.success("Đã tải PDF thành công!");
     } catch (error) {
-      toast.error("Không thể tạo file PDF");
+      toast.error("Có lỗi khi tạo PDF");
+    } finally {
+      setIsExporting(false);
     }
+  };
+
+  const handleBack = () => {
+    setShowResult(false);
+    setResult(null);
   };
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-b from-purple-50 to-white py-12">
-        <div className="container">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-100 text-purple-700 text-sm font-medium mb-6 animate-fade-in-down">
-              <Star className="w-4 h-4 animate-spin-slow" />
-              Thuật toán tử vi đẩu số chính xác
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 animate-fade-in-up">
-              Xem Lá Số Tử Vi
-            </h1>
-            <p className="text-gray-600 animate-fade-in-up animate-delay-100">
-              Khám phá chi tiết 12 cung trong lá số tử vi của bạn với thuật toán chính xác 
-              và phân tích AI chuyên sâu.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <section className="py-12">
-        <div className="container">
-          {!result ? (
-            <div className="max-w-lg mx-auto animate-fade-in-up">
-              <div className="result-card">
-                <TuviForm onSubmit={handleSubmit} isLoading={generateMutation.isPending} />
+      <div className="container py-8 md:py-12">
+        {!showResult ? (
+          // Form nhập liệu
+          <div className="max-w-2xl mx-auto animate-fade-in-up">
+            {/* Header */}
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-100 text-purple-700 rounded-full text-sm mb-4">
+                <Star className="w-4 h-4" />
+                Thuật toán tử vi đẩu số chính xác
               </div>
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+                Xem Lá Số Tử Vi
+              </h1>
+              <p className="text-gray-600">
+                Khám phá chi tiết 12 cung trong lá số tử vi của bạn với thuật toán chính xác và phân tích AI chuyên sâu.
+              </p>
             </div>
-          ) : (
-            <div className="space-y-8">
-              {/* Action buttons */}
-              <div className="flex flex-wrap justify-between items-center gap-4 animate-fade-in-down">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setResult(null);
-                    setFormInput(null);
-                  }}
-                  className="btn-secondary"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Xem lá số khác
-                </Button>
-                <div className="flex gap-3">
-                  <ShareButtons
-                    title="Lá Số Tử Vi"
-                    description={`Lá số tử vi của ${formInput?.fullName}`}
-                    type="tuvi"
-                    data={{
-                      name: formInput?.fullName,
-                      birthDate: convertISOToVN(formInput?.birthDate || ""),
-                      cungMenh: result.chart.element,
-                    }}
+
+            {/* Form */}
+            <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-gray-100">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Họ và tên */}
+                <div>
+                  <Label htmlFor="fullName" className="text-gray-700 font-medium">
+                    Họ và tên <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="fullName"
+                    placeholder="Nhập họ tên đầy đủ"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    className="mt-2 h-12 bg-gray-50 border-gray-200 focus:bg-white"
                   />
-                  <Button
-                    onClick={handleExportPDF}
-                    className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-200 hover:-translate-y-0.5"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Tải PDF
-                  </Button>
                 </div>
-              </div>
 
-              {/* Chart */}
-              {formInput && <TuviChart chart={result.chart} input={formInput} />}
-
-              {/* AI Analysis */}
-              {result.aiAnalysis && (
-                <div className="result-card animate-fade-in-up">
-                  <div className="result-header">
-                    <div className="result-icon bg-gradient-to-br from-purple-100 to-indigo-100">
-                      <Sparkles className="w-8 h-8 text-purple-600 animate-pulse" />
+                {/* Ngày sinh - tách biệt */}
+                <div>
+                  <Label className="text-gray-700 font-medium">
+                    Ngày sinh <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="grid grid-cols-3 gap-3 mt-2">
+                    <div>
+                      <Label className="text-xs text-gray-500 mb-1 block">Ngày</Label>
+                      <Select
+                        value={String(formData.birthDay)}
+                        onValueChange={(v) => setFormData({ ...formData, birthDay: parseInt(v) })}
+                      >
+                        <SelectTrigger className="h-12 bg-gray-50 border-gray-200">
+                          <SelectValue placeholder="Ngày" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {DAYS.map((d) => (
+                            <SelectItem key={d} value={String(d)}>{d}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-gray-900">Phân Tích AI</h3>
-                      <p className="text-gray-500">Luận giải chi tiết từ trí tuệ nhân tạo</p>
+                      <Label className="text-xs text-gray-500 mb-1 block">Tháng</Label>
+                      <Select
+                        value={String(formData.birthMonth)}
+                        onValueChange={(v) => setFormData({ ...formData, birthMonth: parseInt(v) })}
+                      >
+                        <SelectTrigger className="h-12 bg-gray-50 border-gray-200">
+                          <SelectValue placeholder="Tháng" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {MONTHS.map((m) => (
+                            <SelectItem key={m} value={String(m)}>{m}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-gray-500 mb-1 block">Năm</Label>
+                      <Select
+                        value={String(formData.birthYear)}
+                        onValueChange={(v) => setFormData({ ...formData, birthYear: parseInt(v) })}
+                      >
+                        <SelectTrigger className="h-12 bg-gray-50 border-gray-200">
+                          <SelectValue placeholder="Năm" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {YEARS.map((y) => (
+                            <SelectItem key={y} value={String(y)}>{y}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
-                  <div className="prose prose-gray max-w-none">
-                    <Streamdown>{result.aiAnalysis}</Streamdown>
+                </div>
+
+                {/* Loại lịch */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Loại lịch</Label>
+                  <RadioGroup
+                    value={formData.calendarType}
+                    onValueChange={(v) => setFormData({ ...formData, calendarType: v as "lunar" | "solar" })}
+                    className="flex gap-6 mt-2"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="solar" id="solar" />
+                      <Label htmlFor="solar" className="cursor-pointer">Dương lịch</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="lunar" id="lunar" />
+                      <Label htmlFor="lunar" className="cursor-pointer">Âm lịch</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* Giờ sinh */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Giờ sinh</Label>
+                  <Select
+                    value={formData.birthHour}
+                    onValueChange={(v) => setFormData({ ...formData, birthHour: v })}
+                  >
+                    <SelectTrigger className="mt-2 h-12 bg-gray-50 border-gray-200">
+                      <SelectValue placeholder="Chọn giờ sinh" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BIRTH_HOURS.map((hour) => (
+                        <SelectItem key={hour.value} value={hour.value}>
+                          {hour.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Giới tính */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Giới tính</Label>
+                  <RadioGroup
+                    value={formData.gender}
+                    onValueChange={(v) => setFormData({ ...formData, gender: v as "male" | "female" })}
+                    className="flex gap-6 mt-2"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="male" id="male" />
+                      <Label htmlFor="male" className="cursor-pointer">Nam</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="female" id="female" />
+                      <Label htmlFor="female" className="cursor-pointer">Nữ</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* Submit button */}
+                <Button
+                  type="submit"
+                  className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium"
+                  disabled={calculateMutation.isPending}
+                >
+                  {calculateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Đang tính toán...
+                    </>
+                  ) : (
+                    <>
+                      <Star className="w-5 h-5 mr-2" />
+                      Xem Lá Số Tử Vi
+                    </>
+                  )}
+                </Button>
+              </form>
+            </div>
+          </div>
+        ) : (
+          // Kết quả
+          <div className="animate-fade-in-up">
+            {/* Back button */}
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              className="mb-6 text-gray-600 hover:text-gray-900"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Quay lại
+            </Button>
+
+            {/* Action buttons */}
+            <div className="flex flex-wrap gap-3 mb-6">
+              <Button
+                onClick={handleExportPDF}
+                disabled={isExporting}
+                variant="outline"
+                className="border-purple-200 text-purple-700 hover:bg-purple-50"
+              >
+                {isExporting ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4 mr-2" />
+                )}
+                Tải PDF
+              </Button>
+              <ShareButtons
+                type="tuvi"
+                title={`Lá số Tử Vi của ${formData.fullName}`}
+                description={`Xem lá số tử vi chi tiết với mệnh ${result?.chart?.element || ""}`}
+              />
+            </div>
+
+            {/* Lá số Tử Vi */}
+            {result?.chart && (
+              <div className="mb-8">
+                <TuviChart chart={result.chart} input={formData} />
+              </div>
+            )}
+
+            {/* AI Analysis */}
+            {result?.aiAnalysis && (
+              <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-gray-100">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900">Phân Tích AI</h3>
+                    <p className="text-sm text-gray-500">Luận giải chi tiết từ trí tuệ nhân tạo</p>
                   </div>
                 </div>
-              )}
-
-              {/* Palace Details Tabs */}
-              <div className="result-card animate-fade-in-up animate-delay-200">
-                <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                  <Info className="w-5 h-5 text-purple-600" />
-                  Chi Tiết 12 Cung
-                </h3>
-                <Tabs defaultValue="menh" className="w-full">
-                  <TabsList className="tab-list flex-wrap h-auto gap-1 mb-6">
-                    {result.chart.palaces.map((palace: any, index: number) => {
-                      const colors = PALACE_COLORS[palace.name] || { text: "text-purple-700" };
-                      return (
-                        <TabsTrigger
-                          key={index}
-                          value={palace.name.toLowerCase().replace(/\s+/g, '')}
-                          className={`tab-trigger text-xs`}
-                        >
-                          {palace.name}
-                        </TabsTrigger>
-                      );
-                    })}
-                  </TabsList>
-                  {result.chart.palaces.map((palace: any, index: number) => {
-                    const colors = PALACE_COLORS[palace.name] || { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-700" };
-                    return (
-                      <TabsContent
-                        key={index}
-                        value={palace.name.toLowerCase().replace(/\s+/g, '')}
-                        className="mt-0 animate-fade-in"
-                      >
-                        <div className={`${colors.bg} rounded-xl p-6 border ${colors.border}`}>
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className={`w-10 h-10 rounded-lg ${colors.bg} border ${colors.border} flex items-center justify-center`}>
-                              <Star className={`w-5 h-5 ${colors.text}`} />
-                            </div>
-                            <div>
-                              <h4 className={`font-bold ${colors.text}`}>{palace.name}</h4>
-                              <p className="text-sm text-gray-500">{palace.nameChinese}</p>
-                            </div>
-                          </div>
-                          <p className="text-gray-600 mb-4">{palace.description}</p>
-                          
-                          {/* Main Stars */}
-                          <div className="mb-4">
-                            <h5 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                              <Star className="w-4 h-4 text-amber-500" />
-                              Chính Tinh
-                            </h5>
-                            <div className="flex flex-wrap gap-2">
-                              {palace.mainStars?.filter((s: any) => s.type === "main").map((star: any, i: number) => (
-                                <span
-                                  key={i}
-                                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 hover:scale-105 cursor-default ${
-                                    star.nature === "good"
-                                      ? "bg-green-100 text-green-700 border border-green-200"
-                                      : star.nature === "bad"
-                                      ? "bg-red-100 text-red-700 border border-red-200"
-                                      : "bg-gray-100 text-gray-700 border border-gray-200"
-                                  }`}
-                                >
-                                  {star.name}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                          
-                          {/* Secondary Stars */}
-                          <div>
-                            <h5 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                              <Sparkles className="w-4 h-4 text-purple-500" />
-                              Phụ Tinh
-                            </h5>
-                            <div className="flex flex-wrap gap-2">
-                              {palace.mainStars?.filter((s: any) => s.type === "secondary").map((star: any, i: number) => (
-                                <span
-                                  key={i}
-                                  className={`px-2 py-1 rounded text-xs font-medium ${
-                                    star.nature === "good"
-                                      ? "bg-green-50 text-green-600"
-                                      : star.nature === "bad"
-                                      ? "bg-red-50 text-red-600"
-                                      : "bg-gray-50 text-gray-600"
-                                  }`}
-                                >
-                                  {star.name}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </TabsContent>
-                    );
-                  })}
-                </Tabs>
+                <div className="prose prose-purple max-w-none">
+                  <Streamdown>{result.aiAnalysis}</Streamdown>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      </section>
+            )}
+          </div>
+        )}
+      </div>
     </Layout>
   );
 }

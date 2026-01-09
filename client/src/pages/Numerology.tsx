@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Layout from "@/components/Layout";
 import { Sparkles, Hash, Loader2, Info, Download, ArrowLeft } from "lucide-react";
@@ -11,11 +12,16 @@ import ShareButtons from "@/components/ShareButtons";
 import { Streamdown } from "streamdown";
 import { exportNumerologyToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
-import { formatDateVN, convertISOToVN } from "@/lib/dateUtils";
+
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+const YEARS = Array.from({ length: 100 }, (_, i) => 2025 - i);
 
 interface NumerologyFormData {
   fullName: string;
-  birthDate: string;
+  birthDay: number;
+  birthMonth: number;
+  birthYear: number;
 }
 
 function NumberCard({ 
@@ -135,7 +141,9 @@ export default function Numerology() {
   const { user } = useAuth();
   const [formData, setFormData] = useState<NumerologyFormData>({
     fullName: "",
-    birthDate: "",
+    birthDay: 1,
+    birthMonth: 1,
+    birthYear: 1990,
   });
   const [result, setResult] = useState<any>(null);
 
@@ -147,19 +155,28 @@ export default function Numerology() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.birthDate) {
+    if (!formData.fullName.trim()) {
+      toast.error("Vui lòng nhập họ và tên");
       return;
     }
-    analyzeMutation.mutate(formData);
+    
+    // Tạo birthDate từ các trường tách biệt
+    const birthDate = `${formData.birthYear}-${String(formData.birthMonth).padStart(2, "0")}-${String(formData.birthDay).padStart(2, "0")}`;
+    
+    analyzeMutation.mutate({
+      fullName: formData.fullName,
+      birthDate,
+    });
   };
 
   const handleExportPDF = () => {
     if (!result) return;
     
     try {
+      const birthDate = `${formData.birthDay}/${formData.birthMonth}/${formData.birthYear}`;
       exportNumerologyToPDF({
         fullName: formData.fullName,
-        birthDate: formData.birthDate,
+        birthDate,
         lifePathNumber: result.result.lifePathNumber,
         soulNumber: result.result.soulNumber,
         personalityNumber: result.result.personalityNumber,
@@ -200,7 +217,7 @@ export default function Numerology() {
         <div className="container">
           <div className="max-w-2xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-100 text-indigo-700 text-sm font-medium mb-6 animate-fade-in-down">
-              <Hash className="w-4 h-4 animate-spin-slow" />
+              <Hash className="w-4 h-4" />
               Thuật toán Pythagorean chuẩn
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 animate-fade-in-up">
@@ -219,44 +236,95 @@ export default function Numerology() {
         <div className="container">
           {!result ? (
             <div className="max-w-lg mx-auto animate-fade-in-up">
-              <div className="result-card">
+              <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-gray-100">
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="animate-fade-in-up">
-                    <Label htmlFor="fullName" className="form-label">Họ và tên đầy đủ</Label>
+                  {/* Họ và tên */}
+                  <div>
+                    <Label htmlFor="fullName" className="text-gray-700 font-medium">
+                      Họ và tên đầy đủ <span className="text-red-500">*</span>
+                    </Label>
                     <Input
                       id="fullName"
                       placeholder="Nguyễn Văn A"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="form-input"
-                      required
+                      className="mt-2 h-12 bg-gray-50 border-gray-200 focus:bg-white"
                     />
                     <p className="text-sm text-gray-500 mt-2">
                       Nhập đúng họ tên khai sinh, hỗ trợ tiếng Việt có dấu
                     </p>
                   </div>
 
-                  <div className="animate-fade-in-up animate-delay-100">
-                    <Label htmlFor="birthDate" className="form-label">Ngày sinh (dương lịch)</Label>
-                    <Input
-                      id="birthDate"
-                      type="date"
-                      value={formData.birthDate}
-                      onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
-                      className="form-input"
-                      required
-                    />
+                  {/* Ngày sinh - tách biệt */}
+                  <div>
+                    <Label className="text-gray-700 font-medium">
+                      Ngày sinh (dương lịch) <span className="text-red-500">*</span>
+                    </Label>
+                    <div className="grid grid-cols-3 gap-3 mt-2">
+                      <div>
+                        <Label className="text-xs text-gray-500 mb-1 block">Ngày</Label>
+                        <Select
+                          value={String(formData.birthDay)}
+                          onValueChange={(v) => setFormData({ ...formData, birthDay: parseInt(v) })}
+                        >
+                          <SelectTrigger className="h-12 bg-gray-50 border-gray-200">
+                            <SelectValue placeholder="Ngày" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {DAYS.map((d) => (
+                              <SelectItem key={d} value={String(d)}>{d}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-500 mb-1 block">Tháng</Label>
+                        <Select
+                          value={String(formData.birthMonth)}
+                          onValueChange={(v) => setFormData({ ...formData, birthMonth: parseInt(v) })}
+                        >
+                          <SelectTrigger className="h-12 bg-gray-50 border-gray-200">
+                            <SelectValue placeholder="Tháng" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {MONTHS.map((m) => (
+                              <SelectItem key={m} value={String(m)}>{m}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-500 mb-1 block">Năm</Label>
+                        <Select
+                          value={String(formData.birthYear)}
+                          onValueChange={(v) => setFormData({ ...formData, birthYear: parseInt(v) })}
+                        >
+                          <SelectTrigger className="h-12 bg-gray-50 border-gray-200">
+                            <SelectValue placeholder="Năm" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {YEARS.map((y) => (
+                              <SelectItem key={y} value={String(y)}>{y}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
                   </div>
 
-                  <Button type="submit" className="btn-primary w-full animate-fade-in-up animate-delay-200" disabled={analyzeMutation.isPending}>
+                  <Button 
+                    type="submit" 
+                    className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-medium" 
+                    disabled={analyzeMutation.isPending}
+                  >
                     {analyzeMutation.isPending ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="w-5 h-5 animate-spin mr-2" />
                         Đang tính toán...
                       </>
                     ) : (
                       <>
-                        <Hash className="w-5 h-5" />
+                        <Hash className="w-5 h-5 mr-2" />
                         Khám Phá Con Số Vận Mệnh
                       </>
                     )}
@@ -271,114 +339,109 @@ export default function Numerology() {
                 <Button
                   variant="outline"
                   onClick={() => setResult(null)}
-                  className="btn-secondary"
+                  className="border-gray-200"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Xem kết quả khác
                 </Button>
                 <div className="flex gap-3">
                   <ShareButtons
-                    title="Thần Số Học"
-                    description={`Kết quả thần số học của ${formData.fullName}`}
                     type="numerology"
-                    data={{
-                      name: formData.fullName,
-                      birthDate: convertISOToVN(formData.birthDate),
-                      mainNumber: result.lifePathNumber,
-                    }}
+                    title={`Thần số học của ${formData.fullName}`}
+                    description={`Số chủ đạo: ${result.result.lifePathNumber}`}
                   />
                   <Button
+                    variant="outline"
                     onClick={handleExportPDF}
-                    className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-200 hover:-translate-y-0.5"
+                    className="border-indigo-200 text-indigo-700 hover:bg-indigo-50"
                   >
-                  <Download className="w-4 h-4 mr-2" />
+                    <Download className="w-4 h-4 mr-2" />
                     Tải PDF
                   </Button>
                 </div>
               </div>
 
-              {/* Summary Card */}
-              <div className="result-card text-center animate-fade-in-up">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  Thần Số Học của {formData.fullName}
-                </h2>
-                <p className="text-gray-500 mb-4">
-                  Ngày sinh: {convertISOToVN(formData.birthDate)}
-                </p>
-                {result.result.masterNumbers.length > 0 && (
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 text-amber-700 text-sm font-medium animate-pulse-glow">
-                    <Sparkles className="w-4 h-4" />
-                    Số Chủ: {result.result.masterNumbers.join(", ")}
+              {/* User Info */}
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-6 text-white animate-fade-in-up">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl font-bold">{formData.fullName}</h2>
+                    <p className="text-indigo-100">
+                      Ngày sinh: {formData.birthDay}/{formData.birthMonth}/{formData.birthYear}
+                    </p>
                   </div>
-                )}
+                  <div className="flex items-center gap-2 bg-white/20 rounded-xl px-4 py-2">
+                    <span className="text-indigo-100">Số chủ đạo:</span>
+                    <span className="text-3xl font-bold">{result.result.lifePathNumber}</span>
+                  </div>
+                </div>
               </div>
 
-              <Tabs defaultValue="numbers" className="w-full">
-                <TabsList className="tab-list max-w-md mx-auto mb-6">
-                  <TabsTrigger value="numbers" className="tab-trigger">Các Con Số</TabsTrigger>
-                  <TabsTrigger value="chart" className="tab-trigger">Biểu Đồ</TabsTrigger>
-                  <TabsTrigger value="analysis" className="tab-trigger">Phân Tích AI</TabsTrigger>
+              {/* Tabs */}
+              <Tabs defaultValue="numbers" className="animate-fade-in-up animate-delay-100">
+                <TabsList className="grid w-full grid-cols-3 mb-6">
+                  <TabsTrigger value="numbers">Các Con Số</TabsTrigger>
+                  <TabsTrigger value="chart">Biểu Đồ</TabsTrigger>
+                  <TabsTrigger value="analysis">Phân Tích AI</TabsTrigger>
                 </TabsList>
-                
-                <TabsContent value="numbers" className="mt-0 animate-fade-in">
+
+                <TabsContent value="numbers" className="space-y-4">
+                  <NumberCard
+                    number={result.result.lifePathNumber}
+                    title="Số Chủ Đạo (Life Path)"
+                    subtitle={getMeaningTitle(result.result.lifePathNumber)}
+                    description="Con số quan trọng nhất, thể hiện con đường cuộc đời và sứ mệnh của bạn."
+                    isHighlight={true}
+                    delay={0}
+                  />
                   <div className="grid md:grid-cols-2 gap-4">
-                    <NumberCard
-                      number={result.result.lifePathNumber}
-                      title="Số Chủ Đạo (Life Path)"
-                      subtitle={getMeaningTitle(result.result.lifePathNumber)}
-                      description="Con số quan trọng nhất, thể hiện sứ mệnh và con đường cuộc đời của bạn."
-                      isHighlight
-                      delay={0}
-                    />
                     <NumberCard
                       number={result.result.soulNumber}
                       title="Số Linh Hồn (Soul)"
                       subtitle={getMeaningTitle(result.result.soulNumber)}
-                      description="Thể hiện khát khao nội tâm, động lực sâu xa bên trong bạn."
+                      description="Thể hiện khát vọng sâu thẳm và động lực bên trong."
                       delay={100}
                     />
                     <NumberCard
                       number={result.result.personalityNumber}
                       title="Số Nhân Cách (Personality)"
                       subtitle={getMeaningTitle(result.result.personalityNumber)}
-                      description="Hình ảnh bên ngoài, cách người khác nhìn nhận về bạn."
+                      description="Cách người khác nhìn nhận bạn từ bên ngoài."
                       delay={200}
                     />
                     <NumberCard
                       number={result.result.destinyNumber}
                       title="Số Định Mệnh (Destiny)"
                       subtitle={getMeaningTitle(result.result.destinyNumber)}
-                      description="Mục tiêu cuộc đời, tiềm năng cần phát triển."
+                      description="Mục tiêu và tiềm năng bạn cần đạt được trong đời."
                       delay={300}
                     />
                     <NumberCard
                       number={result.result.birthDayNumber}
                       title="Số Ngày Sinh (Birthday)"
                       subtitle={getMeaningTitle(result.result.birthDayNumber)}
-                      description="Tài năng bẩm sinh, điểm mạnh tự nhiên của bạn."
+                      description="Tài năng đặc biệt và khả năng bẩm sinh của bạn."
                       delay={400}
                     />
                   </div>
                 </TabsContent>
-                
-                <TabsContent value="chart" className="mt-0 animate-fade-in">
-                  <div className="max-w-md mx-auto">
-                    <BirthChart chart={result.result.birthChart} />
-                  </div>
+
+                <TabsContent value="chart">
+                  <BirthChart chart={result.result.birthChart} />
                 </TabsContent>
-                
-                <TabsContent value="analysis" className="mt-0 animate-fade-in">
-                  <div className="result-card">
-                    <div className="result-header">
-                      <div className="result-icon bg-gradient-to-br from-indigo-100 to-purple-100">
-                        <Sparkles className="w-8 h-8 text-indigo-600 animate-pulse" />
+
+                <TabsContent value="analysis">
+                  <div className="bg-white rounded-2xl border border-gray-100 p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                        <Sparkles className="w-5 h-5 text-purple-600" />
                       </div>
                       <div>
-                        <h3 className="text-xl font-bold text-gray-900">Phân Tích Chi Tiết Từ AI</h3>
-                        <p className="text-gray-500">Luận giải chuyên sâu về các con số của {formData.fullName}</p>
+                        <h3 className="font-bold text-gray-900">Phân Tích AI</h3>
+                        <p className="text-sm text-gray-500">Luận giải chi tiết từ trí tuệ nhân tạo</p>
                       </div>
                     </div>
-                    <div className="prose prose-gray max-w-none">
+                    <div className="prose prose-purple max-w-none">
                       <Streamdown>{result.analysis}</Streamdown>
                     </div>
                   </div>
