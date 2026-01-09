@@ -1,0 +1,81 @@
+# Tử Vi AI - Project TODO
+
+## Core Features
+
+### 1. Tử Vi (Purple Star Astrology) Chart
+- [x] User input form: full name, date of birth (lunar/solar), birth hour, gender
+- [x] 12-palace chart display with primary and secondary stars
+- [x] Traditional Tử Vi algorithm implementation
+- [x] Lunar-solar calendar conversion
+- [x] Heavenly Stems and Earthly Branches calculation
+- [x] Star placement following classical Tử Vi rules
+- [x] AI-powered detailed analysis for each palace
+
+### 2. Numerology (Thần Số Học)
+- [x] User input form: name and date of birth
+- [x] Life Path Number calculation
+- [x] Soul Number calculation (vowels)
+- [x] Personality Number calculation (consonants)
+- [x] Destiny Number calculation (full name)
+- [x] Birth Day Number calculation
+- [x] Birth Chart visualization
+- [x] Pythagorean algorithm for Vietnamese letters with diacritics
+- [x] Master Numbers handling (11, 22, 33)
+- [x] AI interpretation of each number
+
+### 3. 2026 Zodiac Forecast
+- [x] Zodiac animal selection (12 animals)
+- [x] Monthly predictions for 2026
+- [x] Career forecast
+- [x] Finance forecast
+- [x] Romance forecast
+- [x] Health forecast
+- [x] Advice and guidance
+
+### 4. Auspicious Dates & Times (Ngày Đẹp Giờ Tốt)
+- [x] Purpose selection (wedding, business opening, groundbreaking, travel, moving house)
+- [x] Time range selection
+- [x] Good dates list
+- [x] Auspicious hours (giờ hoàng đạo)
+- [x] Favorable directions
+- [x] Activities to do or avoid
+
+### 5. Lunar New Year 2026 Tools (Công Cụ Tết 2026)
+- [x] House-entering ceremony recommendations (suitable ages for xông đất)
+- [x] Lucky colors based on Five Elements destiny
+- [x] Lucky money amount suggestions based on recipient's destiny
+
+### 6. LLM Configuration System
+- [x] Using built-in LLM integration (BUILT_IN_FORGE_API)
+- [ ] Admin panel for custom LLM settings (optional)
+- [ ] Configure custom base_url, model, api_key (optional)
+
+### 7. Query History
+- [x] Save user's Tử Vi chart queries
+- [x] Save user's numerology readings
+- [x] History list view for logged-in users
+- [x] View previous results
+
+### 8. PDF Export
+- [ ] Tử Vi chart PDF export
+- [ ] Numerology results PDF export
+- [ ] Beautiful formatting with Vietnamese text
+
+## Database Schema
+- [x] Users table (existing)
+- [x] LLM settings table
+- [x] Tử Vi readings table
+- [x] Numerology readings table
+
+## UI/UX
+- [x] Homepage with feature cards
+- [x] Navigation menu
+- [x] Responsive design
+- [x] Vietnamese language throughout
+- [x] Modern mystic design theme
+- [x] Loading states and animations
+
+## Testing
+- [x] Backend API tests
+- [x] Algorithm accuracy tests (Tử Vi & Numerology)
+- [x] All 32 tests passing
