@@ -209,3 +209,27 @@
 - [x] Color coding: red for auspicious (cát), green for inauspicious (hung)
 - [x] Center info: Name, Year, Month, Day, Hour, Âm/Dương, Bản mệnh, Chủ mệnh, Chủ thân
 - [x] Five elements display in center
+
+
+## UI Improvements (User Request - Jan 9 - Batch 4)
+
+### Tử Vi Chart Display - Detailed Layout
+- [ ] Create detailed 4x4 grid component matching reference image
+- [ ] Show all 12 palaces with full information
+- [ ] Display palace number and name in each cell
+- [ ] Show main stars (Chính tinh) with colors (red for cát, green for hung)
+- [ ] Show secondary stars (Phụ tinh) below main stars
+- [ ] Display Địa Chi (Earthly Branch) at corners
+- [ ] Show Tràng Sinh cycle information
+- [ ] Display Ngũ Hành (Five Elements) in center
+- [ ] Center info panel with user details
+- [ ] Generate chart as image for sharing/export
+
+### Star & Palace Explanations
+- [ ] Create modal/popover for palace details
+- [ ] Add descriptions for each palace (12 cung)
+- [ ] Add descriptions for each star (Tử, Phá, Thăng, etc.)
+- [ ] Show star nature (cát/hung) and meaning
+- [ ] Show palace relationships and influences
+- [ ] Add click handlers to open explanations
+- [ ] Smooth animations for modal open/close

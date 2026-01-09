@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Layout from "@/components/Layout";
 import ShareButtons from "@/components/ShareButtons";
+import TuViChartDetailed from "@/components/TuViChartDetailed";
 import { Star, Loader2, Sparkles, Download, ArrowLeft } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { exportTuViToPDF } from "@/lib/pdfExport";
@@ -548,10 +549,20 @@ export default function TuVi() {
               />
             </div>
 
-            {/* Lá số Tử Vi */}
+            {/* Lá số Tử Vi - Chi tiết */}
             {result?.chart && (
               <div className="mb-8">
-                <TuviChart chart={result.chart} input={formData} />
+                <TuViChartDetailed data={{
+                  name: formData.fullName,
+                  day: formData.birthDay,
+                  month: formData.birthMonth,
+                  year: formData.birthYear,
+                  hour: formData.birthHour,
+                  gender: formData.gender,
+                  destiny: result.chart.element,
+                  mainStar: result.chart.chuMenh,
+                  palaces: result.chart.palaces || []
+                }} />
               </div>
             )}
 
