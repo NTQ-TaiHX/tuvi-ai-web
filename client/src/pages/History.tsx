@@ -8,19 +8,56 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Link } from "wouter";
 import Layout from "@/components/Layout";
 import { getLoginUrl } from "@/const";
-import { History as HistoryIcon, Star, Hash, Loader2, Calendar, User, Eye, Clock, Download } from "lucide-react";
+import { History as HistoryIcon, Star, Hash, Loader2, Calendar, User, Eye, Clock, Download, Trash2 } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { exportTuViToPDF, exportNumerologyToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
 import ShareButtons from "@/components/ShareButtons";
+import { formatDateVN, formatDateTimeVN } from "@/lib/dateUtils";
 
 function TuviHistory() {
+  const utils = trpc.useUtils();
   const { data: readings, isLoading } = trpc.tuvi.history.useQuery();
   const [selectedReading, setSelectedReading] = useState<any>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+
+  const deleteMutation = trpc.tuvi.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Đã xóa kết quả tra cứu");
+      utils.tuvi.history.invalidate();
+      setDeleteId(null);
+    },
+    onError: () => {
+      toast.error("Không thể xóa kết quả");
+    },
+  });
+
+  const handleDelete = (id: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDeleteId(id);
+  };
+
+  const confirmDelete = () => {
+    if (deleteId) {
+      deleteMutation.mutate({ id: deleteId });
+    }
+  };
 
   const handleExportPDF = (reading: any) => {
     try {
@@ -88,7 +125,7 @@ function TuviHistory() {
                 <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 mt-1">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
-                    {reading.birthDate}
+                    {formatDateVN(reading.birthDate)}
                   </span>
                   <span className="flex items-center gap-1">
                     <User className="w-4 h-4" />
@@ -101,17 +138,53 @@ function TuviHistory() {
                 </div>
                 <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
                   <HistoryIcon className="w-3 h-3" />
-                  {new Date(reading.createdAt).toLocaleString("vi-VN")}
+                  {formatDateTimeVN(reading.createdAt)}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                <Eye className="w-4 h-4 mr-1" />
-                Xem
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-700 hover:bg-red-50"
+                  onClick={(e) => handleDelete(reading.id, e)}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Eye className="w-4 h-4 mr-1" />
+                  Xem
+                </Button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận xóa</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn xóa kết quả tra cứu này? Hành động này không thể hoàn tác.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : (
+                <Trash2 className="w-4 h-4 mr-2" />
+              )}
+              Xóa
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Detail Dialog */}
       <Dialog open={!!selectedReading} onOpenChange={() => setSelectedReading(null)}>
@@ -129,7 +202,7 @@ function TuviHistory() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="p-3 rounded-xl bg-gray-50">
                   <p className="text-xs text-gray-500">Ngày sinh</p>
-                  <p className="font-semibold text-gray-900">{selectedReading.birthDate}</p>
+                  <p className="font-semibold text-gray-900">{formatDateVN(selectedReading.birthDate)}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-gray-50">
                   <p className="text-xs text-gray-500">Giờ sinh</p>
@@ -166,7 +239,7 @@ function TuviHistory() {
                   type="tuvi"
                   data={{
                     name: selectedReading.fullName,
-                    birthDate: selectedReading.birthDate,
+                    birthDate: formatDateVN(selectedReading.birthDate),
                   }}
                 />
                 <Button
@@ -186,8 +259,32 @@ function TuviHistory() {
 }
 
 function NumerologyHistory() {
+  const utils = trpc.useUtils();
   const { data: readings, isLoading } = trpc.numerology.history.useQuery();
   const [selectedReading, setSelectedReading] = useState<any>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+
+  const deleteMutation = trpc.numerology.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Đã xóa kết quả tra cứu");
+      utils.numerology.history.invalidate();
+      setDeleteId(null);
+    },
+    onError: () => {
+      toast.error("Không thể xóa kết quả");
+    },
+  });
+
+  const handleDelete = (id: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDeleteId(id);
+  };
+
+  const confirmDelete = () => {
+    if (deleteId) {
+      deleteMutation.mutate({ id: deleteId });
+    }
+  };
 
   const handleExportPDF = (reading: any) => {
     try {
@@ -254,7 +351,7 @@ function NumerologyHistory() {
                 <div className="flex items-center gap-3 text-sm text-gray-500 mt-1">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
-                    {reading.birthDate}
+                    {formatDateVN(reading.birthDate)}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-3">
@@ -270,17 +367,53 @@ function NumerologyHistory() {
                 </div>
                 <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
                   <HistoryIcon className="w-3 h-3" />
-                  {new Date(reading.createdAt).toLocaleString("vi-VN")}
+                  {formatDateTimeVN(reading.createdAt)}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                <Eye className="w-4 h-4 mr-1" />
-                Xem
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-700 hover:bg-red-50"
+                  onClick={(e) => handleDelete(reading.id, e)}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Eye className="w-4 h-4 mr-1" />
+                  Xem
+                </Button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận xóa</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn xóa kết quả tra cứu này? Hành động này không thể hoàn tác.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : (
+                <Trash2 className="w-4 h-4 mr-2" />
+              )}
+              Xóa
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Detail Dialog */}
       <Dialog open={!!selectedReading} onOpenChange={() => setSelectedReading(null)}>
@@ -339,7 +472,7 @@ function NumerologyHistory() {
                   type="numerology"
                   data={{
                     name: selectedReading.fullName,
-                    birthDate: selectedReading.birthDate,
+                    birthDate: formatDateVN(selectedReading.birthDate),
                     mainNumber: selectedReading.lifePathNumber,
                   }}
                 />
@@ -414,7 +547,7 @@ export default function History() {
             </h1>
             <p className="text-gray-600 animate-fade-in-up animate-delay-100">
               Xem lại các lá số tử vi và kết quả thần số học bạn đã tra cứu.
-              Click vào mỗi kết quả để xem chi tiết.
+              Click vào mỗi kết quả để xem chi tiết, hoặc xóa những kết quả không cần thiết.
             </p>
           </div>
         </div>

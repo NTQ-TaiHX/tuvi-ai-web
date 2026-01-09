@@ -19,6 +19,7 @@ import { Star, Loader2, Info, Sparkles, Download, ArrowLeft, Eye, ChevronRight }
 import { Streamdown } from "streamdown";
 import { exportTuViToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
+import { formatDateVN, convertISOToVN } from "@/lib/dateUtils";
 
 const BIRTH_HOURS = [
   { value: "ty", label: "Giờ Tý (23:00 - 01:00)" },
@@ -530,7 +531,7 @@ export default function TuVi() {
                     type="tuvi"
                     data={{
                       name: formInput?.fullName,
-                      birthDate: formInput?.birthDate,
+                      birthDate: convertISOToVN(formInput?.birthDate || ""),
                       cungMenh: result.chart.element,
                     }}
                   />

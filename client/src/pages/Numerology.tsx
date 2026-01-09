@@ -11,6 +11,7 @@ import ShareButtons from "@/components/ShareButtons";
 import { Streamdown } from "streamdown";
 import { exportNumerologyToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
+import { formatDateVN, convertISOToVN } from "@/lib/dateUtils";
 
 interface NumerologyFormData {
   fullName: string;
@@ -282,7 +283,7 @@ export default function Numerology() {
                     type="numerology"
                     data={{
                       name: formData.fullName,
-                      birthDate: formData.birthDate,
+                      birthDate: convertISOToVN(formData.birthDate),
                       mainNumber: result.lifePathNumber,
                     }}
                   />
@@ -302,7 +303,7 @@ export default function Numerology() {
                   Thần Số Học của {formData.fullName}
                 </h2>
                 <p className="text-gray-500 mb-4">
-                  Ngày sinh: {new Date(formData.birthDate).toLocaleDateString("vi-VN")}
+                  Ngày sinh: {convertISOToVN(formData.birthDate)}
                 </p>
                 {result.result.masterNumbers.length > 0 && (
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 text-amber-700 text-sm font-medium animate-pulse-glow">

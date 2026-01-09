@@ -23,6 +23,7 @@ import {
   getLunarNewYearPrompt,
   ZODIAC_VIETNAMESE,
 } from "./services/fortune";
+import { calculateCompatibility, getCompatibilityAnalysisPrompt } from "./services/compatibility";
 
 // Input schemas
 const tuviInputSchema = z.object({
@@ -140,6 +141,28 @@ export const appRouter = router({
       
       return readings;
     }),
+
+    // Delete a Tử Vi reading
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        
+        // Verify ownership
+        const reading = await db
+          .select()
+          .from(tuviReadings)
+          .where(eq(tuviReadings.id, input.id))
+          .limit(1);
+        
+        if (!reading.length || reading[0].userId !== ctx.user.id) {
+          throw new Error("Reading not found or unauthorized");
+        }
+        
+        await db.delete(tuviReadings).where(eq(tuviReadings.id, input.id));
+        return { success: true };
+      }),
   }),
 
   // Numerology Router
@@ -204,6 +227,28 @@ export const appRouter = router({
       
       return readings;
     }),
+
+    // Delete a numerology reading
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        
+        // Verify ownership
+        const reading = await db
+          .select()
+          .from(numerologyReadings)
+          .where(eq(numerologyReadings.id, input.id))
+          .limit(1);
+        
+        if (!reading.length || reading[0].userId !== ctx.user.id) {
+          throw new Error("Reading not found or unauthorized");
+        }
+        
+        await db.delete(numerologyReadings).where(eq(numerologyReadings.id, input.id));
+        return { success: true };
+      }),
 
     // Get number meanings
     meanings: publicProcedure.query(() => NUMBER_MEANINGS),
@@ -454,6 +499,53 @@ export const appRouter = router({
         clearLLMSettingsCache();
         
         return { success: true };
+      }),
+  }),
+
+  // Compatibility Router
+  compatibility: router({
+    // Calculate compatibility between two people
+    calculate: publicProcedure
+      .input(z.object({
+        person1: z.object({
+          fullName: z.string().min(1),
+          birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        }),
+        person2: z.object({
+          fullName: z.string().min(1),
+          birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        }),
+      }))
+      .mutation(async ({ input }) => {
+        const result = calculateCompatibility(input.person1, input.person2);
+        return result;
+      }),
+
+    // Get AI analysis for compatibility
+    analyze: publicProcedure
+      .input(z.object({
+        person1: z.object({
+          fullName: z.string().min(1),
+          birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        }),
+        person2: z.object({
+          fullName: z.string().min(1),
+          birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        }),
+      }))
+      .mutation(async ({ input }) => {
+        const result = calculateCompatibility(input.person1, input.person2);
+        const prompt = getCompatibilityAnalysisPrompt(result);
+
+        const response = await invokeLLM({
+          messages: [
+            { role: "system", content: "Bạn là chuyên gia tử vi và thần số học Việt Nam với hơn 30 năm kinh nghiệm. Hãy phân tích chi tiết và đưa ra lời khuyên hữu ích." },
+            { role: "user", content: prompt },
+          ],
+        });
+
+        const analysis = response.choices[0]?.message?.content || "";
+        return { result, analysis };
       }),
   }),
 });

@@ -154,3 +154,34 @@
 - [x] Share from history
 - [ ] Delete history entries (future)
 - [ ] Filter by date/type (future)
+
+
+## New Features (User Request - Jan 9 - Batch 2)
+### Date Format Change
+- [x] Change all date formats to dd/mm/yyyy
+- [x] Update date picker display format
+- [x] Update date display in results
+- [x] Update date display in history
+
+### Delete History Feature
+- [x] Add delete button for each history item
+- [x] Add delete API endpoint for Tử Vi
+- [x] Add delete API endpoint for Numerology
+- [x] Confirmation dialog before delete
+- [x] Update history list after delete
+
+### OG Image Generation
+- [x] Create default OG image for website
+- [x] Add OG meta tags to index.html
+- [x] Create favicon.svg
+
+### Compatibility Comparison Feature
+- [x] New page for compatibility check (/compatibility)
+- [x] Input forms for two people
+- [x] Ngũ Hành (Five Elements) compatibility
+- [x] Con Giáp (Zodiac) compatibility (Tam Hợp, Lục Hợp, Xung, Hại)
+- [x] Numerology compatibility
+- [x] AI analysis for detailed insights
+- [x] Visual compatibility score display with circles
+- [x] Advice section
+- [x] Share buttons integration

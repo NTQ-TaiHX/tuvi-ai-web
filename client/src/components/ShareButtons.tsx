@@ -15,12 +15,13 @@ interface ShareButtonsProps {
   title: string;
   description: string;
   url?: string;
-  type: "tuvi" | "numerology";
+  type: "tuvi" | "numerology" | "compatibility";
   data?: {
     name?: string;
     birthDate?: string;
     mainNumber?: number;
     cungMenh?: string;
+    score?: number;
   };
 }
 
@@ -50,6 +51,11 @@ Khám phá vận mệnh của bạn tại Tử Vi AI!`;
 ✨ Số Chủ Đạo: ${data.mainNumber || ""}
 
 Khám phá con số vận mệnh của bạn tại Tử Vi AI!`;
+    } else if (type === "compatibility" && data) {
+      return `💕 Độ Tương Hợp: ${data.name || ""}
+❤️ Điểm số: ${data.score || 0}/100
+
+Khám phá độ tương hợp của bạn tại Tử Vi AI!`;
     }
     return description;
   };

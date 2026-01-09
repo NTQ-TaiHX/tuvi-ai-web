@@ -16,13 +16,15 @@ import {
   Menu,
   X,
   ChevronRight,
-  Home
+  Home,
+  Heart
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 const navItems = [
   { href: "/tuvi", label: "Tử Vi", icon: Star },
   { href: "/numerology", label: "Thần Số Học", icon: Hash },
+  { href: "/compatibility", label: "Tương Hợp", icon: Heart },
   { href: "/zodiac", label: "12 Con Giáp", icon: Moon },
   { href: "/auspicious", label: "Ngày Đẹp", icon: Calendar },
   { href: "/tet", label: "Tết 2026", icon: Gift },

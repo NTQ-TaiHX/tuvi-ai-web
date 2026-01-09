@@ -11,7 +11,8 @@ import {
   Zap,
   Shield,
   Clock,
-  ArrowRight
+  ArrowRight,
+  Heart
 } from "lucide-react";
 
 const features = [
@@ -32,6 +33,15 @@ const features = [
     href: "/numerology",
     gradient: "from-indigo-500 to-blue-500",
     bgGradient: "from-indigo-50 to-blue-50"
+  },
+  {
+    id: "compatibility",
+    title: "Xem Tương Hợp",
+    description: "Khám phá độ tương hợp giữa hai người dựa trên Tử Vi, Ngũ Hành và Thần Số Học.",
+    icon: Heart,
+    href: "/compatibility",
+    gradient: "from-pink-500 to-rose-500",
+    bgGradient: "from-pink-50 to-rose-50"
   },
   {
     id: "zodiac",
