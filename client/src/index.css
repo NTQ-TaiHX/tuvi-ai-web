@@ -3,8 +3,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Google Fonts - Be Vietnam Pro for Vietnamese text */
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+/* Google Fonts - Inter for clean Vietnamese text, Quicksand for headings */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap');
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -44,140 +44,141 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   
-  /* Custom colors for Tử Vi theme */
-  --color-mystic: var(--mystic);
-  --color-mystic-light: var(--mystic-light);
-  --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
-  --color-cosmic: var(--cosmic);
-  
-  /* Font families */
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+  /* Font families - Inter for body, Quicksand for headings */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Quicksand', 'Inter', sans-serif;
 }
 
 :root {
-  /* Mystic Purple - Primary brand color */
-  --primary: oklch(0.55 0.2 280);
-  --primary-foreground: oklch(0.98 0.01 280);
+  /* Purple theme - cleaner, more modern */
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
   
   /* Sidebar colors */
-  --sidebar-primary: oklch(0.55 0.2 280);
-  --sidebar-primary-foreground: oklch(0.98 0.01 280);
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
   
-  /* Chart colors - cosmic palette */
-  --chart-1: oklch(0.7 0.15 280);
-  --chart-2: oklch(0.6 0.18 300);
-  --chart-3: oklch(0.65 0.2 45);
-  --chart-4: oklch(0.55 0.15 200);
-  --chart-5: oklch(0.5 0.2 350);
+  /* Chart colors */
+  --chart-1: #8b5cf6;
+  --chart-2: #a78bfa;
+  --chart-3: #f59e0b;
+  --chart-4: #10b981;
+  --chart-5: #ec4899;
   
   --radius: 0.75rem;
   
-  /* Light theme - warm cream background */
-  --background: oklch(0.985 0.008 85);
-  --foreground: oklch(0.2 0.02 280);
+  /* Light theme - clean white/gray */
+  --background: #ffffff;
+  --foreground: #1f2937;
   
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 280);
+  --card: #ffffff;
+  --card-foreground: #1f2937;
   
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 280);
+  --popover: #ffffff;
+  --popover-foreground: #1f2937;
   
-  --secondary: oklch(0.95 0.02 280);
-  --secondary-foreground: oklch(0.35 0.1 280);
+  --secondary: #f3f4f6;
+  --secondary-foreground: #4b5563;
   
-  --muted: oklch(0.96 0.01 85);
-  --muted-foreground: oklch(0.5 0.02 280);
+  --muted: #f9fafb;
+  --muted-foreground: #6b7280;
   
-  --accent: oklch(0.92 0.03 280);
-  --accent-foreground: oklch(0.25 0.15 280);
+  --accent: #ede9fe;
+  --accent-foreground: #5b21b6;
   
-  --destructive: oklch(0.6 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
   
-  --border: oklch(0.9 0.02 280);
-  --input: oklch(0.92 0.02 280);
-  --ring: oklch(0.55 0.2 280);
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #7c3aed;
   
   /* Sidebar */
-  --sidebar: oklch(0.98 0.01 280);
-  --sidebar-foreground: oklch(0.2 0.02 280);
-  --sidebar-accent: oklch(0.94 0.03 280);
-  --sidebar-accent-foreground: oklch(0.25 0.15 280);
-  --sidebar-border: oklch(0.9 0.02 280);
-  --sidebar-ring: oklch(0.55 0.2 280);
-  
-  /* Custom Tử Vi colors */
-  --mystic: oklch(0.55 0.2 280);
-  --mystic-light: oklch(0.85 0.1 280);
-  --gold: oklch(0.75 0.15 85);
-  --gold-light: oklch(0.9 0.08 85);
-  --cosmic: oklch(0.3 0.15 280);
+  --sidebar: #faf5ff;
+  --sidebar-foreground: #1f2937;
+  --sidebar-accent: #ede9fe;
+  --sidebar-accent-foreground: #5b21b6;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: #7c3aed;
 }
 
 .dark {
-  --primary: oklch(0.7 0.18 280);
-  --primary-foreground: oklch(0.15 0.02 280);
+  --primary: #a78bfa;
+  --primary-foreground: #1f2937;
   
-  --sidebar-primary: oklch(0.7 0.18 280);
-  --sidebar-primary-foreground: oklch(0.15 0.02 280);
+  --sidebar-primary: #a78bfa;
+  --sidebar-primary-foreground: #1f2937;
   
-  --background: oklch(0.15 0.02 280);
-  --foreground: oklch(0.92 0.02 85);
+  --background: #111827;
+  --foreground: #f9fafb;
   
-  --card: oklch(0.2 0.025 280);
-  --card-foreground: oklch(0.92 0.02 85);
+  --card: #1f2937;
+  --card-foreground: #f9fafb;
   
-  --popover: oklch(0.2 0.025 280);
-  --popover-foreground: oklch(0.92 0.02 85);
+  --popover: #1f2937;
+  --popover-foreground: #f9fafb;
   
-  --secondary: oklch(0.25 0.03 280);
-  --secondary-foreground: oklch(0.85 0.02 85);
+  --secondary: #374151;
+  --secondary-foreground: #e5e7eb;
   
-  --muted: oklch(0.25 0.02 280);
-  --muted-foreground: oklch(0.7 0.02 280);
+  --muted: #374151;
+  --muted-foreground: #9ca3af;
   
-  --accent: oklch(0.3 0.04 280);
-  --accent-foreground: oklch(0.95 0.02 85);
+  --accent: #4c1d95;
+  --accent-foreground: #e9d5ff;
   
-  --destructive: oklch(0.65 0.2 25);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
   
-  --border: oklch(0.3 0.03 280);
-  --input: oklch(0.28 0.03 280);
-  --ring: oklch(0.7 0.18 280);
+  --border: #374151;
+  --input: #374151;
+  --ring: #a78bfa;
   
-  --chart-1: oklch(0.75 0.15 280);
-  --chart-2: oklch(0.65 0.18 300);
-  --chart-3: oklch(0.7 0.2 45);
-  --chart-4: oklch(0.6 0.15 200);
-  --chart-5: oklch(0.55 0.2 350);
+  --chart-1: #a78bfa;
+  --chart-2: #c4b5fd;
+  --chart-3: #fbbf24;
+  --chart-4: #34d399;
+  --chart-5: #f472b6;
   
-  --sidebar: oklch(0.18 0.025 280);
-  --sidebar-foreground: oklch(0.92 0.02 85);
-  --sidebar-accent: oklch(0.25 0.03 280);
-  --sidebar-accent-foreground: oklch(0.95 0.02 85);
-  --sidebar-border: oklch(0.3 0.03 280);
-  --sidebar-ring: oklch(0.7 0.18 280);
-  
-  --mystic: oklch(0.7 0.18 280);
-  --mystic-light: oklch(0.4 0.12 280);
-  --gold: oklch(0.8 0.15 85);
-  --gold-light: oklch(0.5 0.1 85);
-  --cosmic: oklch(0.85 0.1 280);
+  --sidebar: #1f2937;
+  --sidebar-foreground: #f9fafb;
+  --sidebar-accent: #374151;
+  --sidebar-accent-foreground: #e9d5ff;
+  --sidebar-border: #374151;
+  --sidebar-ring: #a78bfa;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
   }
+  h1 { @apply text-3xl md:text-4xl lg:text-5xl; }
+  h2 { @apply text-2xl md:text-3xl; }
+  h3 { @apply text-xl md:text-2xl; }
+  h4 { @apply text-lg md:text-xl; }
+  
+  p {
+    @apply leading-relaxed;
+  }
+  
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
@@ -220,134 +221,180 @@
     }
   }
   
-  /* Mystic gradient backgrounds */
-  .bg-mystic-gradient {
-    background: linear-gradient(135deg, oklch(0.55 0.2 280) 0%, oklch(0.45 0.18 300) 50%, oklch(0.4 0.15 320) 100%);
+  /* Card styles */
+  .card-hover {
+    @apply transition-all duration-300;
+    @apply hover:shadow-lg hover:shadow-purple-500/10 hover:-translate-y-1;
   }
   
-  .bg-cosmic-gradient {
-    background: linear-gradient(180deg, oklch(0.985 0.008 85) 0%, oklch(0.95 0.03 280 / 0.3) 100%);
+  /* Gradient backgrounds */
+  .bg-gradient-purple {
+    @apply bg-gradient-to-r from-purple-600 to-indigo-600;
   }
   
-  .bg-gold-gradient {
-    background: linear-gradient(135deg, oklch(0.8 0.15 85) 0%, oklch(0.7 0.12 60) 100%);
+  .bg-gradient-purple-light {
+    @apply bg-gradient-to-r from-purple-50 to-indigo-50;
   }
   
-  /* Glassmorphism effect */
-  .glass {
-    background: oklch(1 0 0 / 0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid oklch(1 0 0 / 0.2);
+  .text-gradient-purple {
+    @apply bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent;
   }
   
-  .dark .glass {
-    background: oklch(0.2 0.025 280 / 0.7);
-    border: 1px solid oklch(1 0 0 / 0.1);
-  }
-  
-  /* Glow effects */
-  .glow-mystic {
-    box-shadow: 0 0 20px oklch(0.55 0.2 280 / 0.3), 0 0 40px oklch(0.55 0.2 280 / 0.1);
-  }
-  
-  .glow-gold {
-    box-shadow: 0 0 20px oklch(0.75 0.15 85 / 0.4), 0 0 40px oklch(0.75 0.15 85 / 0.2);
-  }
-  
-  /* Star animation */
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.3; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.2); }
-  }
-  
-  .animate-twinkle {
-    animation: twinkle 3s ease-in-out infinite;
-  }
-  
-  /* Floating animation */
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
-  }
-  
-  /* Pulse glow animation */
-  @keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 20px oklch(0.55 0.2 280 / 0.3); }
-    50% { box-shadow: 0 0 40px oklch(0.55 0.2 280 / 0.5); }
-  }
-  
-  .animate-pulse-glow {
-    animation: pulse-glow 2s ease-in-out infinite;
-  }
-  
-  /* Feature card hover effect */
+  /* Feature card */
   .feature-card {
-    @apply relative overflow-hidden rounded-xl bg-card p-6 transition-all duration-300;
-    @apply hover:shadow-lg hover:-translate-y-1;
+    @apply relative bg-white rounded-2xl p-6 border border-gray-100;
+    @apply shadow-sm hover:shadow-xl hover:shadow-purple-500/10;
+    @apply transition-all duration-300 hover:-translate-y-1;
   }
   
-  .feature-card::before {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
-    background: linear-gradient(135deg, oklch(0.55 0.2 280 / 0.1) 0%, transparent 100%);
+  .feature-card-icon {
+    @apply w-12 h-12 rounded-xl flex items-center justify-center mb-4;
+    @apply bg-gradient-to-br from-purple-100 to-indigo-100;
   }
   
-  .feature-card:hover::before {
-    @apply opacity-100;
+  /* Form styles */
+  .form-input {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200;
+    @apply bg-white text-gray-900 placeholder-gray-400;
+    @apply focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500;
+    @apply transition-all duration-200;
   }
   
-  /* Zodiac wheel styling */
-  .zodiac-wheel {
-    @apply relative rounded-full;
-    background: conic-gradient(
-      from 0deg,
-      oklch(0.6 0.15 0) 0deg 30deg,
-      oklch(0.6 0.15 30) 30deg 60deg,
-      oklch(0.6 0.15 60) 60deg 90deg,
-      oklch(0.6 0.15 90) 90deg 120deg,
-      oklch(0.6 0.15 120) 120deg 150deg,
-      oklch(0.6 0.15 150) 150deg 180deg,
-      oklch(0.6 0.15 180) 180deg 210deg,
-      oklch(0.6 0.15 210) 210deg 240deg,
-      oklch(0.6 0.15 240) 240deg 270deg,
-      oklch(0.6 0.15 270) 270deg 300deg,
-      oklch(0.6 0.15 300) 300deg 330deg,
-      oklch(0.6 0.15 330) 330deg 360deg
-    );
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 mb-2;
+  }
+  
+  /* Button styles */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl;
+    @apply bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium;
+    @apply shadow-lg shadow-purple-500/25;
+    @apply hover:shadow-xl hover:shadow-purple-500/30 hover:from-purple-700 hover:to-indigo-700;
+    @apply transition-all duration-200;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl;
+    @apply bg-white text-gray-700 font-medium border border-gray-200;
+    @apply hover:bg-gray-50 hover:border-gray-300;
+    @apply transition-all duration-200;
+  }
+  
+  /* Section styles */
+  .section {
+    @apply py-16 md:py-24;
+  }
+  
+  .section-title {
+    @apply text-center mb-12;
+  }
+  
+  .section-title h2 {
+    @apply text-3xl md:text-4xl font-bold text-gray-900 mb-4;
+  }
+  
+  .section-title p {
+    @apply text-lg text-gray-500 max-w-2xl mx-auto;
   }
   
   /* Palace grid for Tử Vi chart */
   .palace-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-    gap: 2px;
+    gap: 4px;
   }
   
   .palace-cell {
-    @apply bg-card border border-border rounded-lg p-2 text-center;
-    @apply transition-all duration-200 hover:bg-accent;
+    @apply bg-white border border-gray-200 rounded-lg p-3 text-center;
+    @apply transition-all duration-200 hover:bg-purple-50 hover:border-purple-200;
+    @apply cursor-pointer;
+  }
+  
+  .palace-cell.active {
+    @apply bg-purple-100 border-purple-300;
+  }
+  
+  .palace-cell-title {
+    @apply text-xs font-semibold text-purple-600 mb-1;
+  }
+  
+  .palace-cell-stars {
+    @apply text-xs text-gray-500;
   }
   
   /* Birth chart grid for numerology */
   .birth-chart-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    gap: 4px;
+    gap: 8px;
   }
   
   .birth-chart-cell {
     @apply aspect-square flex items-center justify-center;
-    @apply bg-secondary rounded-lg font-bold text-lg;
+    @apply bg-gray-100 rounded-xl font-bold text-xl text-gray-400;
+    @apply transition-all duration-200;
   }
   
   .birth-chart-cell.has-number {
-    @apply bg-primary text-primary-foreground;
+    @apply bg-gradient-to-br from-purple-500 to-indigo-500 text-white;
+    @apply shadow-lg shadow-purple-500/25;
+  }
+  
+  /* Number badge */
+  .number-badge {
+    @apply inline-flex items-center justify-center w-12 h-12 rounded-full;
+    @apply bg-gradient-to-br from-purple-500 to-indigo-500 text-white;
+    @apply font-bold text-xl shadow-lg shadow-purple-500/25;
+  }
+  
+  /* Zodiac card */
+  .zodiac-card {
+    @apply bg-white rounded-2xl p-6 border border-gray-100;
+    @apply shadow-sm hover:shadow-lg hover:shadow-purple-500/10;
+    @apply transition-all duration-300 cursor-pointer;
+  }
+  
+  .zodiac-card.selected {
+    @apply border-purple-300 bg-purple-50 shadow-lg shadow-purple-500/20;
+  }
+  
+  .zodiac-icon {
+    @apply text-4xl mb-2;
+  }
+  
+  /* Result card */
+  .result-card {
+    @apply bg-white rounded-2xl p-6 md:p-8 border border-gray-100 shadow-sm;
+  }
+  
+  .result-header {
+    @apply flex items-center gap-4 mb-6 pb-6 border-b border-gray-100;
+  }
+  
+  .result-icon {
+    @apply w-16 h-16 rounded-2xl flex items-center justify-center;
+    @apply bg-gradient-to-br from-purple-100 to-indigo-100;
+  }
+  
+  /* Loading skeleton */
+  .skeleton {
+    @apply bg-gray-200 animate-pulse rounded;
+  }
+  
+  /* Tab styles */
+  .tab-list {
+    @apply flex gap-2 p-1 bg-gray-100 rounded-xl;
+  }
+  
+  .tab-trigger {
+    @apply flex-1 px-4 py-2 rounded-lg text-sm font-medium;
+    @apply text-gray-600 hover:text-gray-900;
+    @apply transition-all duration-200;
+  }
+  
+  .tab-trigger[data-state="active"] {
+    @apply bg-white text-purple-700 shadow-sm;
   }
 }
 
@@ -358,27 +405,39 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: oklch(0.95 0.01 280);
+  background: #f3f4f6;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.7 0.1 280);
+  background: #d1d5db;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.55 0.15 280);
+  background: #9ca3af;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: oklch(0.2 0.02 280);
+  background: #374151;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: oklch(0.4 0.08 280);
+  background: #6b7280;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.5 0.1 280);
+  background: #9ca3af;
+}
+
+/* Selection color */
+::selection {
+  background: #c4b5fd;
+  color: #1f2937;
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
 }

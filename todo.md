@@ -90,3 +90,13 @@
 - [x] Admin-only access control
 - [x] Delete settings to reset to default
 - [x] Unit tests for admin APIs (38 tests passing)
+
+## UI Improvements (Reported Issues)
+- [x] Create consistent Layout component with Header and Footer
+- [x] Fix navigation menu - link to all pages properly
+- [x] Fix Vietnamese font rendering issues - Using Inter font
+- [x] Improve color scheme and overall design - Clean purple theme
+- [x] Add sticky header with proper navigation
+- [x] Add footer with links and copyright
+- [x] Improve page layouts and spacing
+- [x] Better visual hierarchy and typography

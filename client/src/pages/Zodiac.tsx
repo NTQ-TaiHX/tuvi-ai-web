@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Link } from "wouter";
-import { Sparkles, Moon, ArrowLeft, Loader2 } from "lucide-react";
+import Layout from "@/components/Layout";
+import { Sparkles, Loader2 } from "lucide-react";
 import { Streamdown } from "streamdown";
 
 const ZODIAC_ANIMALS = [
@@ -25,26 +23,6 @@ const ZODIAC_ANIMALS = [
 
 type ZodiacAnimal = typeof ZODIAC_ANIMALS[number]["id"];
 
-function Header() {
-  return (
-    <header className="sticky top-0 z-50 glass border-b border-border/50">
-      <div className="container flex items-center h-16">
-        <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-5 h-5" />
-          <span>Trang chủ</span>
-        </Link>
-        <div className="flex-1 flex justify-center">
-          <div className="flex items-center gap-2">
-            <Moon className="w-5 h-5 text-blue-500" />
-            <span className="font-display text-lg font-semibold">Tử Vi 12 Con Giáp 2026</span>
-          </div>
-        </div>
-        <div className="w-24" />
-      </div>
-    </header>
-  );
-}
-
 function ZodiacCard({ 
   animal, 
   isSelected, 
@@ -55,22 +33,16 @@ function ZodiacCard({
   onClick: () => void;
 }) {
   return (
-    <Card 
-      className={`cursor-pointer transition-all hover:scale-105 ${
-        isSelected 
-          ? "ring-2 ring-primary border-primary bg-primary/5" 
-          : "hover:border-primary/50"
-      }`}
+    <button 
+      className={`zodiac-card text-center p-4 ${isSelected ? 'selected' : ''}`}
       onClick={onClick}
     >
-      <CardContent className="p-4 text-center">
-        <div className="text-4xl mb-2">{animal.emoji}</div>
-        <div className="font-semibold text-sm">{animal.name}</div>
-        <div className="text-xs text-muted-foreground mt-1">
-          {animal.years.slice(-3).join(", ")}...
-        </div>
-      </CardContent>
-    </Card>
+      <div className="zodiac-icon">{animal.emoji}</div>
+      <div className="font-semibold text-gray-900 text-sm">{animal.name}</div>
+      <div className="text-xs text-gray-500 mt-1">
+        {animal.years.slice(-3).join(", ")}...
+      </div>
+    </button>
   );
 }
 
@@ -85,7 +57,7 @@ export default function Zodiac() {
   );
 
   const forecastMutation = trpc.zodiac.forecast.useMutation({
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setResult(data);
     },
   });
@@ -95,7 +67,6 @@ export default function Zodiac() {
     if (year.length === 4) {
       const yearNum = parseInt(year);
       if (yearNum >= 1900 && yearNum <= 2100) {
-        // Auto-select zodiac based on year
         const index = (yearNum - 4) % 12;
         setSelectedAnimal(ZODIAC_ANIMALS[index].id as ZodiacAnimal);
       }
@@ -111,51 +82,66 @@ export default function Zodiac() {
   const selectedZodiac = ZODIAC_ANIMALS.find(z => z.id === selectedAnimal);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="container py-8">
-        <div className="max-w-6xl mx-auto">
+    <Layout>
+      {/* Hero Section */}
+      <section className="bg-gradient-to-b from-amber-50 to-white py-12">
+        <div className="container">
+          <div className="max-w-2xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 text-amber-700 text-sm font-medium mb-6">
+              <Sparkles className="w-4 h-4" />
+              Dự báo năm Bính Ngọ 2026
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Tử Vi 12 Con Giáp 2026
+            </h1>
+            <p className="text-gray-600">
+              Dự báo chi tiết vận mệnh năm 2026 cho 12 con giáp về sự nghiệp, 
+              tài chính, tình duyên và sức khỏe.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="py-12">
+        <div className="container">
           {!result ? (
             <div className="space-y-8">
               {/* Year Input */}
-              <Card className="max-w-md mx-auto">
-                <CardHeader className="text-center">
-                  <CardTitle>Nhập năm sinh để tìm con giáp</CardTitle>
-                  <CardDescription>
-                    Hoặc chọn trực tiếp con giáp của bạn bên dưới
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
+              <div className="max-w-md mx-auto">
+                <div className="result-card">
+                  <h3 className="font-bold text-gray-900 mb-2 text-center">Nhập năm sinh để tìm con giáp</h3>
+                  <p className="text-sm text-gray-500 mb-4 text-center">
+                    Hoặc chọn trực tiếp con giáp bên dưới
+                  </p>
                   <div className="flex gap-4">
-                    <div className="flex-1">
-                      <Input
-                        type="number"
-                        placeholder="VD: 1990"
-                        value={birthYear}
-                        onChange={(e) => handleYearChange(e.target.value)}
-                        min="1900"
-                        max="2100"
-                      />
-                    </div>
+                    <Input
+                      type="number"
+                      placeholder="VD: 1990"
+                      value={birthYear}
+                      onChange={(e) => handleYearChange(e.target.value)}
+                      min="1900"
+                      max="2100"
+                      className="form-input"
+                    />
                     {zodiacFromYear.data && (
-                      <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10">
+                      <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-50 border border-purple-100">
                         <span className="text-2xl">
                           {ZODIAC_ANIMALS.find(z => z.id === zodiacFromYear.data.animal)?.emoji}
                         </span>
-                        <span className="font-medium">{zodiacFromYear.data.vietnameseName}</span>
+                        <span className="font-medium text-purple-700">{zodiacFromYear.data.vietnameseName}</span>
                       </div>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Zodiac Grid */}
               <div>
-                <h2 className="font-display text-2xl font-bold text-center mb-6">
+                <h2 className="text-xl font-bold text-gray-900 text-center mb-6">
                   Chọn Con Giáp Của Bạn
                 </h2>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 max-w-4xl mx-auto">
                   {ZODIAC_ANIMALS.map((animal) => (
                     <ZodiacCard
                       key={animal.id}
@@ -170,88 +156,85 @@ export default function Zodiac() {
               {/* Get Forecast Button */}
               {selectedAnimal && (
                 <div className="text-center">
-                  <Card className="inline-block">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4 mb-4">
-                        <div className="text-5xl">
-                          {selectedZodiac?.emoji}
+                  <div className="result-card inline-block">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="text-5xl">
+                        {selectedZodiac?.emoji}
+                      </div>
+                      <div className="text-left">
+                        <div className="text-xl font-bold text-gray-900">
+                          {selectedZodiac?.name}
                         </div>
-                        <div className="text-left">
-                          <div className="font-display text-xl font-bold">
-                            {selectedZodiac?.name}
-                          </div>
-                          <div className="text-muted-foreground">
-                            Dự báo vận mệnh năm 2026
-                          </div>
+                        <div className="text-gray-500">
+                          Dự báo vận mệnh năm 2026
                         </div>
                       </div>
-                      <Button
-                        onClick={handleGetForecast}
-                        className="w-full bg-gradient-to-r from-blue-500 to-cyan-600 hover:opacity-90"
-                        disabled={forecastMutation.isPending}
-                      >
-                        {forecastMutation.isPending ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Đang tạo dự báo...
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="w-4 h-4 mr-2" />
-                            Xem Dự Báo Năm 2026
-                          </>
-                        )}
-                      </Button>
-                    </CardContent>
-                  </Card>
+                    </div>
+                    <Button
+                      onClick={handleGetForecast}
+                      className="btn-primary w-full"
+                      disabled={forecastMutation.isPending}
+                    >
+                      {forecastMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Đang tạo dự báo...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-5 h-5" />
+                          Xem Dự Báo Năm 2026
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-8 max-w-4xl mx-auto">
               <div className="flex items-center justify-between">
                 <Button
                   variant="outline"
                   onClick={() => setResult(null)}
-                  className="gap-2"
+                  className="btn-secondary"
                 >
-                  <ArrowLeft className="w-4 h-4" />
                   Chọn con giáp khác
                 </Button>
               </div>
 
               {/* Result Header */}
-              <Card className="border-blue-200 dark:border-blue-800 overflow-hidden">
-                <div className="h-2 bg-gradient-to-r from-blue-500 to-cyan-600" />
-                <CardHeader className="text-center">
-                  <div className="text-6xl mb-4">
-                    {ZODIAC_ANIMALS.find(z => z.id === result.animal)?.emoji}
-                  </div>
-                  <CardTitle className="font-display text-2xl">
-                    Dự Báo {result.vietnameseName} Năm {result.year}
-                  </CardTitle>
-                  <CardDescription>
-                    Phân tích chi tiết vận mệnh theo từng tháng
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+              <div className="result-card text-center">
+                <div className="text-6xl mb-4">
+                  {ZODIAC_ANIMALS.find(z => z.id === result.animal)?.emoji}
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Dự Báo {result.vietnameseName} Năm {result.year}
+                </h2>
+                <p className="text-gray-500">
+                  Phân tích chi tiết vận mệnh theo từng tháng
+                </p>
+              </div>
 
               {/* Forecast Content */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-blue-500" />
-                    Dự Báo Chi Tiết
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="prose prose-sm dark:prose-invert max-w-none">
+              <div className="result-card">
+                <div className="result-header">
+                  <div className="result-icon bg-gradient-to-br from-amber-100 to-orange-100">
+                    <Sparkles className="w-8 h-8 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900">Dự Báo Chi Tiết</h3>
+                    <p className="text-gray-500">Phân tích từ trí tuệ nhân tạo</p>
+                  </div>
+                </div>
+                <div className="prose prose-gray max-w-none">
                   <Streamdown>{result.forecast}</Streamdown>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
           )}
         </div>
-      </main>
-    </div>
+      </section>
+    </Layout>
   );
 }
