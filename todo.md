@@ -126,3 +126,31 @@
 - [x] Include charts and analysis in PDF
 - [x] Download button on result pages
 - [x] Client-side PDF generation with jsPDF
+
+
+## New Features (User Request - Jan 9)
+
+### Social Sharing Integration
+- [x] Share to Facebook button
+- [x] Share to Zalo button
+- [x] Native Web Share API support
+- [x] Copy link to clipboard
+- [x] Share from result pages and history
+
+### Improve Tử Vi Chart Display
+- [x] Better 12-palace grid layout (4x3)
+- [x] Show stars in each palace clearly
+- [x] Color-coded star nature (cát/hung)
+- [x] Interactive palace details with tabs
+- [x] Visual star indicators (main/secondary)
+- [x] Palace info with Chinese names
+
+### History Feature Enhancement
+- [x] Save Tử Vi results to database
+- [x] Save Numerology results to database
+- [x] History page with list of past readings
+- [x] View detailed past results in dialog
+- [x] Re-export PDF from history
+- [x] Share from history
+- [ ] Delete history entries (future)
+- [ ] Filter by date/type (future)

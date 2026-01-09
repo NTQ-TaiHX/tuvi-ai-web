@@ -6,14 +6,18 @@ import jsPDF from 'jspdf';
 interface TuViPDFData {
   fullName: string;
   birthDate: string;
-  birthHour: string;
-  gender: string;
-  calendarType: string;
+  birthHour?: string;
+  gender?: string;
+  calendarType?: string;
+  element?: string;
+  heavenlyStem?: string;
+  earthlyBranch?: string;
   palaces: Array<{
     name: string;
-    position: number;
-    mainStars: string[];
-    minorStars: string[];
+    nameChinese?: string;
+    position?: number;
+    mainStars?: Array<{ name: string; nature?: string; type?: string }> | string[];
+    minorStars?: string[];
   }>;
   aiAnalysis?: string;
 }
@@ -101,10 +105,21 @@ export function exportTuViToPDF(data: TuViPDFData): void {
   
   const info = [
     `Ho va ten: ${removeVietnameseDiacritics(data.fullName)}`,
-    `Ngay sinh: ${data.birthDate} (${data.calendarType === 'lunar' ? 'Am lich' : 'Duong lich'})`,
-    `Gio sinh: ${removeVietnameseDiacritics(data.birthHour)}`,
-    `Gioi tinh: ${data.gender === 'male' ? 'Nam' : 'Nu'}`
+    `Ngay sinh: ${data.birthDate}${data.calendarType ? ` (${data.calendarType === 'lunar' ? 'Am lich' : 'Duong lich'})` : ''}`,
   ];
+  
+  if (data.birthHour) {
+    info.push(`Gio sinh: ${removeVietnameseDiacritics(data.birthHour)}`);
+  }
+  if (data.gender) {
+    info.push(`Gioi tinh: ${data.gender === 'male' ? 'Nam' : 'Nu'}`);
+  }
+  if (data.element) {
+    info.push(`Menh: ${removeVietnameseDiacritics(data.element)}`);
+  }
+  if (data.heavenlyStem && data.earthlyBranch) {
+    info.push(`Thien Can - Dia Chi: ${removeVietnameseDiacritics(data.heavenlyStem)} ${removeVietnameseDiacritics(data.earthlyBranch)}`);
+  }
 
   info.forEach(line => {
     doc.text(line, margin, yPos);
@@ -146,10 +161,19 @@ export function exportTuViToPDF(data: TuViPDFData): void {
     doc.setFontSize(10);
     doc.text(removeVietnameseDiacritics(palace.name), x, y);
     
-    // Stars
+    // Stars - handle both array of strings and array of objects
     doc.setTextColor(75, 85, 99);
     doc.setFontSize(8);
-    const starsText = [...palace.mainStars, ...palace.minorStars].slice(0, 3).join(', ');
+    
+    let starsText = '';
+    if (palace.mainStars && palace.mainStars.length > 0) {
+      const stars = palace.mainStars.slice(0, 3).map(star => {
+        if (typeof star === 'string') return star;
+        return star.name;
+      });
+      starsText = stars.join(', ');
+    }
+    
     doc.text(removeVietnameseDiacritics(starsText) || 'Khong co sao', x, y + 5);
     
     col = (col + 1) % 3;

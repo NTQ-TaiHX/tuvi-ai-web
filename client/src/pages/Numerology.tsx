@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Layout from "@/components/Layout";
 import { Sparkles, Hash, Loader2, Info, Download, ArrowLeft } from "lucide-react";
+import ShareButtons from "@/components/ShareButtons";
 import { Streamdown } from "streamdown";
 import { exportNumerologyToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
@@ -274,13 +275,25 @@ export default function Numerology() {
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Xem kết quả khác
                 </Button>
-                <Button
-                  onClick={handleExportPDF}
-                  className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-200 hover:-translate-y-0.5"
-                >
+                <div className="flex gap-3">
+                  <ShareButtons
+                    title="Thần Số Học"
+                    description={`Kết quả thần số học của ${formData.fullName}`}
+                    type="numerology"
+                    data={{
+                      name: formData.fullName,
+                      birthDate: formData.birthDate,
+                      mainNumber: result.lifePathNumber,
+                    }}
+                  />
+                  <Button
+                    onClick={handleExportPDF}
+                    className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-200 hover:-translate-y-0.5"
+                  >
                   <Download className="w-4 h-4 mr-2" />
-                  Tải PDF
-                </Button>
+                    Tải PDF
+                  </Button>
+                </div>
               </div>
 
               {/* Summary Card */}
