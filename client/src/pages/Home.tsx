@@ -14,7 +14,8 @@ import {
   ChevronRight,
   User,
   LogOut,
-  History
+  History,
+  Settings
 } from "lucide-react";
 
 const features = [
@@ -128,6 +129,14 @@ function Header() {
                   <span className="hidden sm:inline">Lịch sử</span>
                 </Button>
               </Link>
+              {user.role === "admin" && (
+                <Link href="/admin">
+                  <Button variant="ghost" size="sm" className="gap-2 text-primary">
+                    <Settings className="w-4 h-4" />
+                    <span className="hidden sm:inline">Admin</span>
+                  </Button>
+                </Link>
+              )}
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary">
                 <User className="w-4 h-4" />
                 <span className="text-sm font-medium">{user.name || "Người dùng"}</span>

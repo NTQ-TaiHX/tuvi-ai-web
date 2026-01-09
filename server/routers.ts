@@ -3,7 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { invokeLLM } from "./_core/llm";
+import { invokeLLM, clearLLMSettingsCache } from "./_core/llm";
 import { getDb } from "./db";
 import { tuviReadings, numerologyReadings, llmSettings } from "../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
@@ -389,6 +389,69 @@ export const appRouter = router({
           apiKey: input.apiKey,
           isActive: true,
         });
+        
+        // Clear cache so new settings take effect immediately
+        clearLLMSettingsCache();
+        
+        return { success: true };
+      }),
+
+    // Test LLM connection (admin only)
+    testLLMConnection: protectedProcedure
+      .input(llmSettingsSchema)
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized");
+        }
+        
+        try {
+          const response = await fetch(`${input.baseUrl}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${input.apiKey}`,
+            },
+            body: JSON.stringify({
+              model: input.model,
+              messages: [{ role: "user", content: "Say hello" }],
+              max_tokens: 10,
+            }),
+          });
+          
+          if (!response.ok) {
+            const error = await response.text();
+            return { success: false, error: `API Error: ${response.status} - ${error}` };
+          }
+          
+          const data = await response.json();
+          return { 
+            success: true, 
+            message: "Kết nối thành công!",
+            response: data.choices?.[0]?.message?.content || "OK"
+          };
+        } catch (error) {
+          return { 
+            success: false, 
+            error: error instanceof Error ? error.message : "Kết nối thất bại" 
+          };
+        }
+      }),
+
+    // Delete LLM settings (reset to default)
+    deleteLLMSettings: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized");
+        }
+        
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        
+        // Deactivate all settings
+        await db.update(llmSettings).set({ isActive: false });
+        
+        // Clear cache so default settings take effect immediately
+        clearLLMSettingsCache();
         
         return { success: true };
       }),

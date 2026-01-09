@@ -79,3 +79,14 @@
 - [x] Backend API tests
 - [x] Algorithm accuracy tests (Tử Vi & Numerology)
 - [x] All 32 tests passing
+
+
+## Admin LLM Configuration
+- [x] Admin page for LLM settings
+- [x] Form to configure base_url, model, api_key
+- [x] Save LLM settings to database
+- [x] Load custom LLM settings in AI services
+- [x] Test connection button
+- [x] Admin-only access control
+- [x] Delete settings to reset to default
+- [x] Unit tests for admin APIs (38 tests passing)

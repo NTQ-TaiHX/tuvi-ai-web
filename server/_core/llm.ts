@@ -1,4 +1,7 @@
 import { ENV } from "./env";
+import { getDb } from "../db";
+import { llmSettings } from "../../drizzle/schema";
+import { eq } from "drizzle-orm";
 
 export type Role = "system" | "user" | "assistant" | "tool" | "function";
 
@@ -110,6 +113,51 @@ export type ResponseFormat =
   | { type: "json_object" }
   | { type: "json_schema"; json_schema: JsonSchema };
 
+// Custom LLM settings cache
+let customSettingsCache: {
+  baseUrl: string;
+  model: string;
+  apiKey: string;
+} | null = null;
+let cacheTimestamp = 0;
+const CACHE_TTL = 60000; // 1 minute cache
+
+async function getCustomLLMSettings() {
+  const now = Date.now();
+  
+  // Return cached settings if still valid
+  if (customSettingsCache && (now - cacheTimestamp) < CACHE_TTL) {
+    return customSettingsCache;
+  }
+  
+  try {
+    const db = await getDb();
+    if (!db) return null;
+    
+    const settings = await db
+      .select()
+      .from(llmSettings)
+      .where(eq(llmSettings.isActive, true))
+      .limit(1);
+    
+    if (settings[0]) {
+      customSettingsCache = {
+        baseUrl: settings[0].baseUrl,
+        model: settings[0].model,
+        apiKey: settings[0].apiKey,
+      };
+      cacheTimestamp = now;
+      return customSettingsCache;
+    }
+  } catch (error) {
+    console.warn("[LLM] Failed to fetch custom settings:", error);
+  }
+  
+  customSettingsCache = null;
+  cacheTimestamp = now;
+  return null;
+}
+
 const ensureArray = (
   value: MessageContent | MessageContent[]
 ): MessageContent[] => (Array.isArray(value) ? value : [value]);
@@ -209,14 +257,33 @@ const normalizeToolChoice = (
   return toolChoice;
 };
 
-const resolveApiUrl = () =>
-  ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
+const resolveApiUrl = (customSettings: { baseUrl: string } | null) => {
+  if (customSettings?.baseUrl) {
+    return `${customSettings.baseUrl.replace(/\/$/, "")}/chat/completions`;
+  }
+  
+  return ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
     ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`
     : "https://forge.manus.im/v1/chat/completions";
+};
 
-const assertApiKey = () => {
-  if (!ENV.forgeApiKey) {
-    throw new Error("OPENAI_API_KEY is not configured");
+const getApiKey = (customSettings: { apiKey: string } | null) => {
+  if (customSettings?.apiKey) {
+    return customSettings.apiKey;
+  }
+  return ENV.forgeApiKey;
+};
+
+const getModel = (customSettings: { model: string } | null) => {
+  if (customSettings?.model) {
+    return customSettings.model;
+  }
+  return "gemini-2.5-flash";
+};
+
+const assertApiKey = (apiKey: string | undefined) => {
+  if (!apiKey) {
+    throw new Error("API Key is not configured");
   }
 };
 
@@ -266,7 +333,14 @@ const normalizeResponseFormat = ({
 };
 
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
-  assertApiKey();
+  // Get custom settings from database
+  const customSettings = await getCustomLLMSettings();
+  
+  const apiKey = getApiKey(customSettings);
+  assertApiKey(apiKey);
+  
+  const apiUrl = resolveApiUrl(customSettings);
+  const model = getModel(customSettings);
 
   const {
     messages,
@@ -280,7 +354,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   } = params;
 
   const payload: Record<string, unknown> = {
-    model: "gemini-2.5-flash",
+    model,
     messages: messages.map(normalizeMessage),
   };
 
@@ -296,9 +370,13 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.tool_choice = normalizedToolChoice;
   }
 
-  payload.max_tokens = 32768
-  payload.thinking = {
-    "budget_tokens": 128
+  payload.max_tokens = 32768;
+  
+  // Only add thinking for default Manus LLM
+  if (!customSettings) {
+    payload.thinking = {
+      "budget_tokens": 128
+    };
   }
 
   const normalizedResponseFormat = normalizeResponseFormat({
@@ -312,11 +390,11 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
-  const response = await fetch(resolveApiUrl(), {
+  const response = await fetch(apiUrl, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${ENV.forgeApiKey}`,
+      authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify(payload),
   });
@@ -329,4 +407,10 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   }
 
   return (await response.json()) as InvokeResult;
+}
+
+// Export function to clear cache (useful when settings are updated)
+export function clearLLMSettingsCache() {
+  customSettingsCache = null;
+  cacheTimestamp = 0;
 }
