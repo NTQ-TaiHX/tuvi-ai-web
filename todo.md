@@ -100,3 +100,29 @@
 - [x] Add footer with links and copyright
 - [x] Improve page layouts and spacing
 - [x] Better visual hierarchy and typography
+
+## New Features (User Request)
+
+### Animation & Interactions
+- [x] Page transition animations (fade-in, slide)
+- [x] Card hover effects with scale and shadow
+- [x] Button hover/click animations
+- [x] Scroll reveal animations for sections
+- [x] Loading state animations
+- [x] Form input focus animations
+
+### Mobile Menu Optimization
+- [x] Hamburger menu icon for mobile
+- [x] Slide-out mobile navigation drawer
+- [x] Touch-friendly menu items
+- [x] Smooth open/close transitions
+- [x] Close menu on link click
+- [x] Backdrop overlay when menu open
+
+### PDF Export Feature
+- [x] PDF generation for Tử Vi results
+- [x] PDF generation for Numerology results
+- [x] Beautiful Vietnamese text formatting
+- [x] Include charts and analysis in PDF
+- [x] Download button on result pages
+- [x] Client-side PDF generation with jsPDF
