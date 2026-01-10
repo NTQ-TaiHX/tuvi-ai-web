@@ -233,3 +233,27 @@
 - [ ] Show palace relationships and influences
 - [ ] Add click handlers to open explanations
 - [ ] Smooth animations for modal open/close
+
+
+## New Features (User Request - Jan 9 - Batch 5)
+
+### Star Database (100+ Tử Vi Stars)
+- [ ] Create stars table in database
+- [ ] Add 100+ star records with Vietnamese names
+- [ ] Add Chinese names for each star
+- [ ] Add nature (cát/hung) for each star
+- [ ] Add meaning/description for each star
+- [ ] Add influence on different palaces
+- [ ] Add remedies/solutions for bad stars
+- [ ] Create API endpoint to fetch star details
+- [ ] Add star explanations to modal
+
+### Radar Chart for Indicators
+- [ ] Create component for Radar chart using Recharts
+- [ ] Calculate health score (0-100)
+- [ ] Calculate finance score (0-100)
+- [ ] Calculate romance score (0-100)
+- [ ] Calculate career score (0-100)
+- [ ] Display radar chart on result page
+- [ ] Add interpretation text for each score
+- [ ] Show recommendations based on scores

@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { invokeLLM, clearLLMSettingsCache } from "./_core/llm";
 import { getDb } from "./db";
-import { tuviReadings, numerologyReadings, llmSettings } from "../drizzle/schema";
+import { tuviReadings, numerologyReadings, llmSettings, tuviStars } from "../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 
 // Import services
@@ -499,6 +499,29 @@ export const appRouter = router({
         clearLLMSettingsCache();
         
         return { success: true };
+      }),
+  }),
+
+  // Stars Router
+  stars: router({
+    getAll: publicProcedure
+      .query(async () => {
+        const db = await getDb();
+        if (!db) return [];
+        return await db.select().from(tuviStars);
+      }),
+
+    getByName: publicProcedure
+      .input(z.object({ name: z.string() }))
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return null;
+        const result = await db
+          .select()
+          .from(tuviStars)
+          .where(eq(tuviStars.vietnameseName, input.name))
+          .limit(1);
+        return result[0] || null;
       }),
   }),
 

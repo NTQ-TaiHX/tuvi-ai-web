@@ -73,3 +73,23 @@ export const numerologyReadings = mysqlTable("numerology_readings", {
 
 export type NumerologyReading = typeof numerologyReadings.$inferSelect;
 export type InsertNumerologyReading = typeof numerologyReadings.$inferInsert;
+
+export const tuviStars = mysqlTable("tuvi_stars", {
+  id: int("id").autoincrement().primaryKey(),
+  vietnameseName: varchar("vietnameseName", { length: 128 }).notNull().unique(),
+  chineseName: varchar("chineseName", { length: 64 }).notNull(),
+  pinyin: varchar("pinyin", { length: 64 }),
+  nature: mysqlEnum("nature", ["cat", "hung", "neutral"]).notNull(),
+  type: mysqlEnum("type", ["main", "secondary", "auxiliary"]).default("main").notNull(),
+  meaning: text("meaning"),
+  description: text("description"),
+  influence: text("influence"),
+  palaceInfluence: json("palaceInfluence"),
+  remedy: text("remedy"),
+  compatibility: json("compatibility"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TuviStar = typeof tuviStars.$inferSelect;
+export type InsertTuviStar = typeof tuviStars.$inferInsert;

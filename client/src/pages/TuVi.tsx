@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Layout from "@/components/Layout";
 import ShareButtons from "@/components/ShareButtons";
 import TuViChartDetailed from "@/components/TuViChartDetailed";
+import { IndicatorsRadarChart } from "@/components/IndicatorsRadarChart";
 import { Star, Loader2, Sparkles, Download, ArrowLeft } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { exportTuViToPDF } from "@/lib/pdfExport";
@@ -563,6 +564,18 @@ export default function TuVi() {
                   mainStar: result.chart.chuMenh,
                   palaces: result.chart.palaces || []
                 }} />
+              </div>
+            )}
+
+            {/* Indicators Radar Chart */}
+            {result?.chart && (
+              <div className="mb-8">
+                <IndicatorsRadarChart
+                  healthScore={result.chart.healthScore || 60}
+                  financeScore={result.chart.financeScore || 65}
+                  romanceScore={result.chart.romanceScore || 55}
+                  careerScore={result.chart.careerScore || 70}
+                />
               </div>
             )}
 
