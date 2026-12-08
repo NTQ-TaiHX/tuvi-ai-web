@@ -30,10 +30,51 @@ import { exportTuViToPDF, exportNumerologyToPDF } from "@/lib/pdfExport";
 import { toast } from "sonner";
 import ShareButtons from "@/components/ShareButtons";
 import { formatDateVN, formatDateTimeVN } from "@/lib/dateUtils";
+import {
+  EMPTY_HISTORY_DATE_FILTER,
+  filterHistoryByDate,
+  resolveDateRange,
+  type HistoryDateFilter as HistoryDateFilterState,
+} from "@/lib/historyDateFilter";
+import HistoryDateFilterBar from "@/components/HistoryDateFilter";
 
-function TuviHistory() {
+interface HistoryListProps {
+  dateFilter: HistoryDateFilterState;
+  onDateFilterChange: (filter: HistoryDateFilterState) => void;
+}
+
+function FilteredEmptyState({
+  dateFilter,
+  onDateFilterChange,
+}: HistoryListProps) {
+  const range = resolveDateRange(dateFilter);
+
+  return (
+    <div className="result-card text-center py-12 animate-fade-in-up">
+      <Calendar className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+      <h3 className="font-bold text-lg text-gray-900 mb-2">
+        Không có kết quả trong khoảng ngày đã chọn
+      </h3>
+      <p className="text-gray-500 mb-4">
+        {range
+          ? `Không tìm thấy kết quả nào được tạo từ ${formatDateVN(range.from)} đến ${formatDateVN(range.to)}.`
+          : "Chưa chọn ngày hợp lệ để lọc."}
+      </p>
+      <Button
+        variant="outline"
+        className="btn-primary"
+        onClick={() => onDateFilterChange({ ...EMPTY_HISTORY_DATE_FILTER })}
+      >
+        Xóa bộ lọc
+      </Button>
+    </div>
+  );
+}
+
+function TuviHistory({ dateFilter, onDateFilterChange }: HistoryListProps) {
   const utils = trpc.useUtils();
   const { data: readings, isLoading } = trpc.tuvi.history.useQuery();
+  const filteredReadings = filterHistoryByDate(readings, dateFilter);
   const [selectedReading, setSelectedReading] = useState<any>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -108,8 +149,21 @@ function TuviHistory() {
 
   return (
     <>
+      <HistoryDateFilterBar
+        value={dateFilter}
+        onChange={onDateFilterChange}
+        resultCount={filteredReadings.length}
+        totalCount={readings.length}
+      />
+
+      {filteredReadings.length === 0 ? (
+        <FilteredEmptyState
+          dateFilter={dateFilter}
+          onDateFilterChange={onDateFilterChange}
+        />
+      ) : (
       <div className="space-y-4">
-        {readings.map((reading: any, index: number) => (
+        {filteredReadings.map((reading: any, index: number) => (
           <div 
             key={reading.id} 
             className="p-6 bg-white rounded-2xl border border-gray-100 hover:shadow-lg hover:border-purple-200 transition-all duration-300 animate-fade-in-up cursor-pointer group"
@@ -159,6 +213,7 @@ function TuviHistory() {
           </div>
         ))}
       </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
@@ -258,9 +313,13 @@ function TuviHistory() {
   );
 }
 
-function NumerologyHistory() {
+function NumerologyHistory({
+  dateFilter,
+  onDateFilterChange,
+}: HistoryListProps) {
   const utils = trpc.useUtils();
   const { data: readings, isLoading } = trpc.numerology.history.useQuery();
+  const filteredReadings = filterHistoryByDate(readings, dateFilter);
   const [selectedReading, setSelectedReading] = useState<any>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -334,8 +393,21 @@ function NumerologyHistory() {
 
   return (
     <>
+      <HistoryDateFilterBar
+        value={dateFilter}
+        onChange={onDateFilterChange}
+        resultCount={filteredReadings.length}
+        totalCount={readings.length}
+      />
+
+      {filteredReadings.length === 0 ? (
+        <FilteredEmptyState
+          dateFilter={dateFilter}
+          onDateFilterChange={onDateFilterChange}
+        />
+      ) : (
       <div className="space-y-4">
-        {readings.map((reading: any, index: number) => (
+        {filteredReadings.map((reading: any, index: number) => (
           <div 
             key={reading.id} 
             className="p-6 bg-white rounded-2xl border border-gray-100 hover:shadow-lg hover:border-indigo-200 transition-all duration-300 animate-fade-in-up cursor-pointer group"
@@ -388,6 +460,7 @@ function NumerologyHistory() {
           </div>
         ))}
       </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
@@ -494,6 +567,9 @@ function NumerologyHistory() {
 
 export default function History() {
   const { user, loading } = useAuth();
+  const [dateFilter, setDateFilter] = useState<HistoryDateFilterState>({
+    ...EMPTY_HISTORY_DATE_FILTER,
+  });
 
   if (loading) {
     return (
@@ -558,7 +634,7 @@ export default function History() {
         <div className="container">
           <div className="max-w-4xl mx-auto">
             <Tabs defaultValue="tuvi" className="w-full">
-              <TabsList className="tab-list mb-8 animate-fade-in-up">
+              <TabsList className="tab-list mb-4 animate-fade-in-up">
                 <TabsTrigger value="tuvi" className="tab-trigger">
                   <Star className="w-4 h-4" />
                   Tử Vi
@@ -568,13 +644,20 @@ export default function History() {
                   Thần Số Học
                 </TabsTrigger>
               </TabsList>
-              
+
+              {/* One filter shared by both tabs, matched against each list's counters */}
               <TabsContent value="tuvi" className="mt-0 animate-fade-in">
-                <TuviHistory />
+                <TuviHistory
+                  dateFilter={dateFilter}
+                  onDateFilterChange={setDateFilter}
+                />
               </TabsContent>
               
               <TabsContent value="numerology" className="mt-0 animate-fade-in">
-                <NumerologyHistory />
+                <NumerologyHistory
+                  dateFilter={dateFilter}
+                  onDateFilterChange={setDateFilter}
+                />
               </TabsContent>
             </Tabs>
           </div>
